@@ -20,14 +20,14 @@ export function BrandLogo({ size = 36, variant = 'light' }: BrandLogoProps) {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="40" height="40" rx="11" fill={bg} />
+      <rect width="40" height="40" rx="9.4" fill={bg} />
       {/* Left vertical pillar of H */}
-      <rect x="10.2" y="9.2" width="4.8" height="21.6" rx="2.2" fill={pillar} />
+      <rect x="10.3" y="10" width="4.4" height="20" rx="1.6" fill={pillar} />
       {/* Right vertical pillar of H */}
-      <rect x="23.8" y="9.2" width="4.8" height="21.6" rx="2.2" fill={pillar} />
+      <rect x="25" y="10" width="4.4" height="20" rx="1.6" fill={pillar} />
       {/* Forward Cargo Arrow forming the crossbar of H */}
-      <rect x="14.2" y="17.2" width="10.6" height="5.6" rx="1" fill={arrow} />
-      <polygon points="24,13.6 32.6,20 24,26.4" fill={arrow} />
+      <rect x="14.7" y="17.5" width="10.6" height="5" rx="0.4" fill={arrow} />
+      <polygon points="24.5,14.8 33,20 24.5,25.2" fill={arrow} />
     </svg>
   );
 }

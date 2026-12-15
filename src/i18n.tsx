@@ -466,6 +466,13 @@ const TRANSLATIONS = {
     pwaManualStep1: 'Fur menu-ga browser-kaaga (Chrome / Edge)',
     pwaManualStep2: 'Dooro "Install app" ama "Add to Home screen"',
     pwaOfflineMsg: 'Internet-ku wuu maqan yahay — Qaabka kaydsan ayaa la isticmaalayaa',
+    loginHeroTitle: 'Maamulka Xamuulka oo Casri ah',
+    loginHeroDesc: 'La soco safarrada maalinlaha ah, kharashaadka, kirada gaadiidka, iyo warbixinnada oo dhan meel keliya.',
+    loginFeature1: 'Xisaabaadka dakhliga iyo kharashaadka oo toos ah',
+    loginFeature2: 'Akoonno u gaar ah maamulaha iyo darawallada',
+    loginFeature3: 'Warbixinno PDF, Excel & daabacaad degdeg ah',
+    pwaInstallLoginTitle: 'Ku isticmaal sida App',
+    pwaInstallLoginHint: 'Ku dar shaashadda taleefankaaga ama kombiyuutarka',
   },
   en: {
     brandName: 'Halbeeg Cargo',
@@ -929,6 +936,13 @@ const TRANSLATIONS = {
     pwaManualStep1: 'Open your browser menu (Chrome / Edge)',
     pwaManualStep2: 'Select "Install app" or "Add to Home screen"',
     pwaOfflineMsg: 'Offline Mode — Cached app shell active',
+    loginHeroTitle: 'Modern Fleet & Cargo Ledger',
+    loginHeroDesc: 'Track daily truck trips, operating expenses, vehicle rentals, and financial reports in one place.',
+    loginFeature1: 'Real-time income, expense & rental balances',
+    loginFeature2: 'Dedicated portals for admins and assigned drivers',
+    loginFeature3: 'Instant printable, PDF & Excel fleet reports',
+    pwaInstallLoginTitle: 'Get the Halbeeg Cargo App',
+    pwaInstallLoginHint: 'Add to your phone home screen or desktop',
   },
 } as const;
 
