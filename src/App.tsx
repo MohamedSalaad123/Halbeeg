@@ -27,6 +27,14 @@ function AppShell() {
   const [dbError, setDbError] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [vehiclesResetKey, setVehiclesResetKey] = useState(0);
+
+  const handleNavigate = (section: NavSection) => {
+    if (section === 'vehicles') {
+      setVehiclesResetKey((k) => k + 1);
+    }
+    setActiveSection(section);
+  };
 
   const checkAuth = useCallback(async () => {
     setAuthLoading(true);
@@ -115,14 +123,14 @@ function AppShell() {
   return (
     <SidebarLayout
       activeSection={activeSection}
-      onNavigate={setActiveSection}
+      onNavigate={handleNavigate}
       onLogout={() => void handleLogout()}
       user={user}
       headerAction={
         activeSection !== 'daily-work' ? (
           <button
             type="button"
-            onClick={() => setActiveSection('daily-work')}
+            onClick={() => handleNavigate('daily-work')}
             className="min-h-[38px] rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#047857] whitespace-nowrap shrink-0"
           >
             {t('recordDailyWorkCta')}
@@ -131,9 +139,11 @@ function AppShell() {
       }
     >
       {activeSection === 'dashboard' && user.role === 'admin' && (
-        <DashboardPage onNavigate={setActiveSection} />
+        <DashboardPage onNavigate={handleNavigate} />
       )}
-      {activeSection === 'vehicles' && user.role === 'admin' && <VehiclesPage />}
+      {activeSection === 'vehicles' && user.role === 'admin' && (
+        <VehiclesPage resetKey={vehiclesResetKey} />
+      )}
       {activeSection === 'daily-work' && <DailyWorkPage user={user} />}
       {activeSection === 'expenses' && <ExpensesPage user={user} />}
       {activeSection === 'rental-payments' && user.role === 'admin' && <RentalPaymentsPage />}

@@ -208,6 +208,10 @@ const TRANSLATIONS = {
     totalRentalGenerated: 'Kirada Guud ee Gaariga',
     netBalanceGenerated: 'Haraaga Saafiga ah',
     printedOnLabel: 'La daabacay',
+    backToVehicles: 'Ku noqo Gaadiidka',
+    presetAllTime: 'Dhammaan',
+    vehicleOverviewSection: 'Macluumaadka Gaariga & Darawalka',
+    vehicleLedgerTitle: 'Xisaabaadka & Shaqada Gaariga',
     deleteVehicleTitle: 'Tirtir Gaariga',
     deleteVehicleDesc:
       'Ma hubtaa inaad tirtirto gaarigan? Gaadiidka leh taariikh shaqo, kharash, ama lacag kiro lama tirtiri karo; beddel xaaladdiisa una dhig "Ma Shaqaynayo".',
@@ -656,6 +660,10 @@ const TRANSLATIONS = {
     totalRentalGenerated: 'Total Rental Accrued',
     netBalanceGenerated: 'Net Balance',
     printedOnLabel: 'Printed on',
+    backToVehicles: 'Back to Vehicles',
+    presetAllTime: 'All Time',
+    vehicleOverviewSection: 'Vehicle & Driver Details',
+    vehicleLedgerTitle: 'Vehicle Operations & Financial Ledger',
     deleteVehicleTitle: 'Delete Vehicle',
     deleteVehicleDesc:
       'Are you sure you want to delete this vehicle? Vehicles with existing trips, expenses, or rental payments cannot be deleted.',
