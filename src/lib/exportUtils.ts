@@ -9,6 +9,7 @@ export const REPORT_LABELS_BY_LANG: Record<Language, Record<ReportType, string>>
     daily: 'Warbixinta Shaqada Maalinlaha',
     weekly: 'Warbixinta Shaqada Toddobaadlaha',
     monthly: 'Warbixinta Shaqada Bisha',
+    daily_work: 'Warbixinta Safarrada & Xamuulka',
     vehicle_income: 'Warbixinta Dakhliga & Waxqabadka Gaadiidka',
     expense: 'Warbixinta Kharashaadka Gaadiidka',
     rental_payment: 'Warbixinta Kirada & Bixinta Gaadiidka',
@@ -17,6 +18,7 @@ export const REPORT_LABELS_BY_LANG: Record<Language, Record<ReportType, string>>
     daily: 'Daily Operations Report',
     weekly: 'Weekly Operations Report',
     monthly: 'Monthly Operations Report',
+    daily_work: 'Trips & Cargo Operations Report',
     vehicle_income: 'Vehicle Income & Performance Report',
     expense: 'Vehicle Expense Report',
     rental_payment: 'Vehicle Rental Payment Report',
@@ -85,6 +87,22 @@ export function getColumnsForReport(type: ReportType, lang: Language = 'en'): Re
         {
           key: 'net_balance',
           label: isSo ? 'Haraaga Saafiga' : 'Net Balance',
+          align: 'right',
+          format: 'currency',
+        },
+      ];
+    case 'daily_work':
+      return [
+        { key: 'work_date', label: isSo ? 'Taariikhda' : 'Date' },
+        { key: 'vehicle_name', label: isSo ? 'Gaariga' : 'Vehicle' },
+        { key: 'plate_number', label: isSo ? 'Taargada' : 'Plate' },
+        { key: 'driver_name', label: isSo ? 'Darawalka' : 'Driver' },
+        { key: 'cargo_description', label: isSo ? 'Xamuulka' : 'Cargo' },
+        { key: 'destination', label: isSo ? 'Meesha' : 'Destination' },
+        { key: 'trips_count', label: isSo ? 'Safarro' : 'Trips', align: 'right', format: 'number' },
+        {
+          key: 'income_received',
+          label: isSo ? 'Dakhli (USD)' : 'Income (USD)',
           align: 'right',
           format: 'currency',
         },
@@ -309,6 +327,11 @@ export function exportReportToExcel(
     [isSo ? 'Haraaga Saafiga ah' : 'Net Balance', report.summary.netBalance],
   ];
 
+  const safeExcelText = (val: unknown): string | number => {
+    const str = String(val ?? '');
+    return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  };
+
   const detailHeader = columns.map((c) => c.label);
   const detailRows = report.rows.map((row) =>
     columns.map((col) => {
@@ -322,9 +345,9 @@ export function exportReportToExcel(
       }
       if (col.format === 'category') {
         const raw = String(val ?? '');
-        return isSo ? CATEGORY_LABELS_SO[raw] ?? raw : raw;
+        return safeExcelText(isSo ? CATEGORY_LABELS_SO[raw] ?? raw : raw);
       }
-      return val ?? '';
+      return safeExcelText(val);
     })
   );
 

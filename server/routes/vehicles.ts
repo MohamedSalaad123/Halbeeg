@@ -82,6 +82,15 @@ router.get('/', async (req: AuthenticatedRequest, res, next) => {
         totalIncome: number;
         dates: string[];
       }>([
+        ...(req.user?.role === 'driver' && req.user.assignedVehicleId
+          ? [
+              {
+                $match: {
+                  vehicleId: requireObjectId(req.user.assignedVehicleId, 'Assigned Vehicle ID'),
+                },
+              },
+            ]
+          : []),
         {
           $group: {
             _id: '$vehicleId',

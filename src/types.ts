@@ -29,6 +29,7 @@ export type ReportType =
   | 'daily'
   | 'weekly'
   | 'monthly'
+  | 'daily_work'
   | 'vehicle_income'
   | 'expense'
   | 'rental_payment';
@@ -259,6 +260,7 @@ export interface ReportData {
   startDate: string;
   endDate: string;
   vehicleId: string | null;
+  assignedVehicleRequired?: boolean;
   summary: {
     totalIncome: number;
     totalExpenses: number;

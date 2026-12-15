@@ -40,7 +40,7 @@ function AppShell() {
         setUser(status.user);
         if (status.user.role === 'driver') {
           setActiveSection((prev) =>
-            prev === 'daily-work' || prev === 'expenses' || prev === 'settings'
+            prev === 'daily-work' || prev === 'expenses' || prev === 'reports' || prev === 'settings'
               ? prev
               : 'daily-work'
           );
@@ -137,7 +137,7 @@ function AppShell() {
       {activeSection === 'daily-work' && <DailyWorkPage user={user} />}
       {activeSection === 'expenses' && <ExpensesPage user={user} />}
       {activeSection === 'rental-payments' && user.role === 'admin' && <RentalPaymentsPage />}
-      {activeSection === 'reports' && user.role === 'admin' && <ReportsPage />}
+      {activeSection === 'reports' && <ReportsPage user={user} />}
       {activeSection === 'users' && user.role === 'admin' && <DriverUsersPage />}
       {activeSection === 'settings' && <SettingsPage user={user} />}
     </SidebarLayout>

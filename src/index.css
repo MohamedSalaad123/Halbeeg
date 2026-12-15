@@ -57,6 +57,10 @@
     display: block !important;
   }
 
+  .print-table {
+    display: block !important;
+  }
+
   .print-filing-sheet {
     page: monthly-filing;
   }

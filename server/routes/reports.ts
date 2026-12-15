@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type mongoose from 'mongoose';
 import {
   DailyWorkModel,
   ExpenseModel,
@@ -6,16 +7,17 @@ import {
   RentalPaymentModel,
   VehicleModel,
 } from '../db.ts';
-import { AppError, requireAdmin, requireAuth } from '../security.ts';
+import { AppError, requireAuth, type AuthenticatedRequest } from '../security.ts';
 import { getTodayIsoDate, requireDateString, requireEnum, requireObjectId } from '../validation.ts';
 
 const router = Router();
-router.use(requireAuth, requireAdmin);
+router.use(requireAuth);
 
 const REPORT_TYPES = [
   'daily',
   'weekly',
   'monthly',
+  'daily_work',
   'vehicle_income',
   'expense',
   'rental_payment',
@@ -34,7 +36,7 @@ function getPeriodKey(isoDate: string, type: 'daily' | 'weekly' | 'monthly'): st
   return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
-router.get('/', async (req, res, next) => {
+router.get('/', async (req: AuthenticatedRequest, res, next) => {
   try {
     const type = requireEnum(req.query.type ?? 'daily', REPORT_TYPES, 'Report type');
     const today = getTodayIsoDate();
@@ -53,10 +55,49 @@ router.get('/', async (req, res, next) => {
       throw new AppError('Start date cannot be later than end date.', 400, 'VALIDATION_ERROR');
     }
 
-    const vehicleObjId =
-      typeof req.query.vehicleId === 'string' && req.query.vehicleId.trim() && req.query.vehicleId !== 'all'
-        ? requireObjectId(req.query.vehicleId, 'Vehicle ID')
-        : null;
+    let vehicleObjId: mongoose.Types.ObjectId | null = null;
+    if (req.user?.role === 'driver') {
+      if (!req.user.assignedVehicleId) {
+        res.json({
+          type,
+          startDate,
+          endDate,
+          vehicleId: null,
+          assignedVehicleRequired: true,
+          summary: {
+            totalIncome: 0,
+            totalExpenses: 0,
+            totalRental: 0,
+            netBalance: 0,
+          },
+          rows: [],
+        });
+        return;
+      }
+
+      if (
+        typeof req.query.vehicleId === 'string' &&
+        req.query.vehicleId.trim() &&
+        req.query.vehicleId !== 'all' &&
+        req.query.vehicleId !== req.user.assignedVehicleId
+      ) {
+        throw new AppError(
+          'You can only view reports for your assigned vehicle.',
+          403,
+          'FORBIDDEN'
+        );
+      }
+
+      vehicleObjId = requireObjectId(req.user.assignedVehicleId, 'Assigned Vehicle ID');
+    } else {
+      vehicleObjId =
+        typeof req.query.vehicleId === 'string' &&
+        req.query.vehicleId.trim() &&
+        req.query.vehicleId !== 'all'
+          ? requireObjectId(req.query.vehicleId, 'Vehicle ID')
+          : null;
+    }
+
     const vehicleIdStr = vehicleObjId ? vehicleObjId.toString() : null;
 
     const workMatch = {
@@ -164,6 +205,31 @@ router.get('/', async (req, res, next) => {
           };
         })
         .sort((a, b) => b.period.localeCompare(a.period));
+
+      res.json({ type, startDate, endDate, vehicleId: vehicleIdStr, summary, rows });
+      return;
+    }
+
+    if (type === 'daily_work') {
+      const docs = await DailyWorkModel.find(workMatch)
+        .populate('vehicleId', 'name plateNumber')
+        .sort({ workDate: -1, createdAt: -1 })
+        .lean();
+
+      const rows = docs.map((w) => {
+        const veh = w.vehicleId as unknown as { name?: string; plateNumber?: string } | null;
+        return {
+          id: w._id.toString(),
+          work_date: w.workDate,
+          vehicle_name: veh?.name ?? 'Unknown Vehicle',
+          plate_number: veh?.plateNumber ?? '',
+          driver_name: w.driverName,
+          cargo_description: w.cargoDescription,
+          destination: w.destination,
+          trips_count: w.tripsCount,
+          income_received: Math.round(w.incomeReceived * 100) / 100,
+        };
+      });
 
       res.json({ type, startDate, endDate, vehicleId: vehicleIdStr, summary, rows });
       return;

@@ -43,6 +43,7 @@ const ADMIN_NAV_ITEMS: Array<{ id: NavSection; icon: typeof LayoutDashboard }> =
 const DRIVER_NAV_ITEMS: Array<{ id: NavSection; icon: typeof LayoutDashboard }> = [
   { id: 'daily-work', icon: ClipboardList },
   { id: 'expenses', icon: Receipt },
+  { id: 'reports', icon: BarChart3 },
   { id: 'settings', icon: Settings },
 ];
 
@@ -204,7 +205,7 @@ export function SidebarLayout({
       {/* Mobile Bottom Navigation Bar (one-handed thumb access, <= 56px height) */}
       <nav
         className={`no-print fixed bottom-0 left-0 right-0 z-30 grid h-14 ${
-          isDriver ? 'grid-cols-3' : 'grid-cols-5'
+          isDriver ? 'grid-cols-4' : 'grid-cols-5'
         } border-t border-slate-200 bg-white/95 backdrop-blur-md lg:hidden`}
         aria-label="Mobile quick navigation"
       >
