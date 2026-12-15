@@ -6,20 +6,23 @@ import {
   Database,
   Eye,
   EyeOff,
+  HelpCircle,
   Loader2,
   Lock,
   RefreshCw,
   ShieldCheck,
-  User,
+  X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrandLogo } from '../components/BrandLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { useLanguage } from '../i18n';
 import { apiFetch, checkPasswordRules, setAuthToken } from '../lib/api';
 import type { AuthUser } from '../types';
+
+const REMEMBER_USERNAME_KEY = 'halbeeg_remembered_username';
 
 interface AuthPageProps {
   needsSetup: boolean;
@@ -45,11 +48,25 @@ export function AuthPage({
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [setupSuccessMsg, setSetupSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(REMEMBER_USERNAME_KEY);
+      if (saved) {
+        setUsername(saved);
+        setRememberMe(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   const rules = checkPasswordRules(password);
 
@@ -110,6 +127,16 @@ export function AuthPage({
           body: JSON.stringify({ username: username.trim(), password }),
         });
 
+        try {
+          if (rememberMe) {
+            window.localStorage.setItem(REMEMBER_USERNAME_KEY, username.trim());
+          } else {
+            window.localStorage.removeItem(REMEMBER_USERNAME_KEY);
+          }
+        } catch {
+          // Ignore storage access errors
+        }
+
         if (result.token) {
           setAuthToken(result.token);
         }
@@ -123,322 +150,407 @@ export function AuthPage({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F3FAF7] lg:grid lg:grid-cols-12">
-      {/* Desktop Showcase Panel */}
-      <aside className="relative hidden overflow-hidden bg-[#064E3B] px-10 py-12 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between xl:px-14">
-        <div
+    <div className="flex min-h-screen flex-col bg-white lg:grid lg:grid-cols-12">
+      {/* Desktop Left Route Showcase Panel */}
+      <aside className="relative hidden overflow-hidden bg-[#064E3B] px-10 py-10 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:rounded-r-[32px] xl:px-12 xl:py-12">
+        {/* Winding Dashed Cargo Route SVG */}
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#059669]/35 blur-3xl"
-        />
+          viewBox="0 0 420 620"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <path
+            d="M 52 575 C 48 485, 195 450, 210 385 C 225 320, 128 285, 148 220 C 168 158, 285 155, 368 118"
+            stroke="rgba(255,255,255,0.34)"
+            strokeWidth="2.5"
+            strokeDasharray="6 8"
+            strokeLinecap="round"
+          />
+          {/* Top-right destination gold ring */}
+          <circle cx="368" cy="118" r="8" stroke="#FBBF24" strokeWidth="2.5" fill="none" />
+          {/* Route intermediate waypoints */}
+          <circle cx="242" cy="176" r="4.5" fill="#FFFFFF" />
+          <circle cx="212" cy="382" r="4.5" fill="#FFFFFF" />
+          {/* Bottom-left origin gold dot */}
+          <circle cx="52" cy="575" r="6" fill="#FBBF24" />
+        </svg>
 
-        {/* Brand Lockup */}
-        <div className="relative z-10 flex items-center gap-3.5">
-          <BrandLogo size={48} variant="light" />
-          <div>
-            <div className="text-xl font-bold tracking-wider text-white">HALBEEG</div>
-            <div className="text-[11px] font-bold tracking-[0.28em] text-[#FBBF24]">CARGO</div>
+        {/* Top Brand + Headline */}
+        <div className="relative z-10">
+          <div className="flex items-center gap-3">
+            <BrandLogo size={38} variant="dark" />
+            <div>
+              <div className="text-lg font-bold tracking-wider text-white leading-tight">
+                HALBEEG
+              </div>
+              <div className="text-[10px] font-bold tracking-[0.26em] text-[#FBBF24]">CARGO</div>
+            </div>
+          </div>
+
+          <h1 className="mt-10 text-4xl font-bold leading-[1.12] tracking-tight text-white xl:text-[42px]">
+            {t('loginRouteLine1')}
+            <br />
+            <span className="text-[#FBBF24]">{t('loginRouteLine2')}</span>
+          </h1>
+        </div>
+
+        {/* Route Milestone Callout Chips along the curve */}
+        <div className="relative z-10 my-auto flex flex-col gap-16 py-10">
+          <div className="ml-16 inline-flex w-fit items-center gap-2.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#064E3B] shadow-lg shadow-emerald-950/25">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#059669]" />
+            <span>{t('loginRouteBadgeActive')}</span>
+          </div>
+
+          <div className="ml-6 inline-flex w-fit items-center gap-2.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#064E3B] shadow-lg shadow-emerald-950/25">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FBBF24]" />
+            <span>{t('loginRouteBadgeDelivered')}</span>
           </div>
         </div>
 
-        {/* Hero Copy & Features */}
-        <div className="relative z-10 my-auto max-w-md py-10">
-          <h1 className="text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
-            {t('loginHeroTitle')}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-emerald-100/85">
-            {t('loginHeroDesc')}
-          </p>
-
-          <ul className="mt-8 space-y-4 border-t border-white/15 pt-7">
-            {[t('loginFeature1'), t('loginFeature2'), t('loginFeature3')].map((feature) => (
-              <li key={feature} className="flex items-start gap-3 text-sm text-emerald-50">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#FBBF24]" />
-                <span className="leading-snug">{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
         {/* Footer Note */}
-        <p className="relative z-10 text-xs text-emerald-200/75">{t('onlineMongoFooter')}</p>
+        <p className="relative z-10 pl-10 text-xs text-emerald-100/70">{t('onlineMongoFooter')}</p>
       </aside>
 
-      {/* Mobile Header Strip */}
-      <header className="relative overflow-hidden bg-[#064E3B] px-5 pb-12 pt-5 text-white lg:hidden">
-        <div
+      {/* Mobile Top Emerald Header with Curved Bottom */}
+      <header className="relative overflow-hidden rounded-b-[28px] bg-[#064E3B] px-5 pb-9 pt-5 text-white lg:hidden">
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#059669]/35 blur-2xl"
-        />
-        <div className="relative z-10 mx-auto flex max-w-md items-center justify-between">
+          viewBox="0 0 390 210"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <path
+            d="M 165 186 C 215 155, 290 140, 240 96 C 195 56, 295 45, 366 28"
+            stroke="rgba(255,255,255,0.34)"
+            strokeWidth="2"
+            strokeDasharray="5 7"
+            strokeLinecap="round"
+          />
+          <circle cx="366" cy="28" r="6" stroke="#FBBF24" strokeWidth="2" fill="none" />
+          <circle cx="238" cy="95" r="3.5" fill="#FFFFFF" />
+          <circle cx="256" cy="144" r="3.5" fill="#FFFFFF" />
+          <circle cx="165" cy="186" r="4.5" fill="#FBBF24" />
+        </svg>
+
+        <div className="relative z-10 mx-auto flex max-w-md items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <BrandLogo size={40} variant="light" />
+            <BrandLogo size={36} variant="dark" />
             <div>
               <div className="text-base font-bold tracking-wider text-white leading-tight">
                 HALBEEG
               </div>
-              <div className="text-[10px] font-bold tracking-[0.25em] text-[#FBBF24]">
-                CARGO
-              </div>
+              <div className="text-[10px] font-bold tracking-[0.25em] text-[#FBBF24]">CARGO</div>
             </div>
           </div>
           <LanguageSwitcher variant="dark" />
         </div>
 
-        <div className="relative z-10 mx-auto mt-6 max-w-md">
-          <h1 className="text-xl font-bold tracking-tight text-white">{t('loginHeroTitle')}</h1>
-          <p className="mt-1 text-xs leading-relaxed text-emerald-100/85">
-            {t('brandTagline')}
-          </p>
+        <div className="relative z-10 mx-auto mt-7 max-w-md">
+          <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight text-white">
+            {t('loginRouteLine1')}
+            <br />
+            <span className="text-[#FBBF24]">{t('loginRouteLine2')}</span>
+          </h1>
         </div>
       </header>
 
-      {/* Main Authentication Surface */}
-      <main className="relative z-20 -mt-6 flex flex-1 flex-col rounded-t-3xl bg-[#F3FAF7] px-4 pb-8 pt-6 sm:px-8 lg:col-span-7 lg:mt-0 lg:justify-between lg:rounded-none lg:px-12 lg:py-8">
+      {/* Main White Authentication Area */}
+      <main className="flex flex-1 flex-col bg-white px-5 pb-8 pt-6 sm:px-8 lg:col-span-7 lg:justify-between lg:px-14 lg:py-8">
         {/* Desktop Top Utility Bar */}
         <div className="hidden w-full items-center justify-end lg:flex">
           <LanguageSwitcher variant="light" />
         </div>
 
-        {/* Auth Container */}
-        <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center">
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-emerald-950/5 sm:p-8">
-            {!dbConnected ? (
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
-                    <Database className="h-5 w-5" />
-                  </div>
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center">
+          {!dbConnected ? (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                  <Database className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">{t('dbUnavailableTitle')}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    {dbConfigured ? t('dbConnErrorDesc') : t('dbNotConfiguredDesc')}
+                  </p>
+                </div>
+              </div>
+
+              {dbError && (
+                <div className="break-words rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 font-mono text-xs text-red-800">
+                  {dbError}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={onRetryConnection}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#059669]"
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span>{t('retry')}</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="mb-6">
+                {!needsSetup && (
+                  <p className="hidden text-[11px] font-bold uppercase tracking-[0.14em] text-[#059669] lg:block">
+                    {t('loginWelcomeEyebrow')}
+                  </p>
+                )}
+                <h2 className="mt-1 text-[28px] font-bold tracking-tight text-slate-900 sm:text-[32px]">
+                  {needsSetup ? t('authCreateAdminTitle') : t('loginSignInTitleShort')}
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                  {needsSetup ? t('authCreateAdminDesc') : t('loginSignInSubShort')}
+                </p>
+              </div>
+
+              {setupSuccessMsg && (
+                <div
+                  role="status"
+                  className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>{setupSuccessMsg}</span>
+                </div>
+              )}
+
+              {error && (
+                <div
+                  role="alert"
+                  className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                {needsSetup && (
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">{t('dbUnavailableTitle')}</h2>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                      {dbConfigured ? t('dbConnErrorDesc') : t('dbNotConfiguredDesc')}
-                    </p>
+                    <label
+                      htmlFor="fullName"
+                      className="block text-xs font-semibold text-slate-700"
+                    >
+                      {t('fullNameLabel')}
+                    </label>
+                    <input
+                      id="fullName"
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder={t('fullNamePlaceholder')}
+                      autoComplete="name"
+                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#064E3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E3B]/15 sm:text-sm"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="username" className="block text-xs font-semibold text-slate-700">
+                    {t('usernameLabel')}
+                  </label>
+                  <input
+                    id="username"
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder={t('usernamePlaceholder')}
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    required
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#064E3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E3B]/15 sm:text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="password" className="block text-xs font-semibold text-slate-700">
+                    {t('passwordLabel')}
+                  </label>
+                  <div className="relative mt-1.5">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      autoComplete={needsSetup ? 'new-password' : 'current-password'}
+                      required
+                      className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-20 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#064E3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E3B]/15 sm:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-1.5 top-1/2 flex min-h-[40px] items-center rounded-lg px-2.5 text-[11px] font-bold tracking-wider text-[#059669] transition-colors hover:bg-emerald-50 hover:text-[#064E3B]"
+                      aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                    >
+                      {showPassword ? t('loginHideText') : t('loginShowText')}
+                    </button>
                   </div>
                 </div>
 
-                {dbError && (
-                  <div className="break-words rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 font-mono text-xs text-red-800">
-                    {dbError}
+                {!needsSetup && (
+                  <div className="flex items-center justify-between pt-0.5 text-xs">
+                    <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-slate-600 select-none">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="h-4 w-4 rounded border-slate-300 text-[#064E3B] accent-[#064E3B] focus:ring-[#059669]"
+                      />
+                      <span>{t('loginRememberMe')}</span>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotModal(true)}
+                      className="min-h-[36px] px-1 font-semibold text-[#059669] transition-colors hover:text-[#064E3B] hover:underline"
+                    >
+                      {t('loginForgotPassword')}
+                    </button>
                   </div>
+                )}
+
+                {needsSetup && (
+                  <>
+                    <div>
+                      <label
+                        htmlFor="confirmPassword"
+                        className="block text-xs font-semibold text-slate-700"
+                      >
+                        {t('confirmPasswordLabel')}
+                      </label>
+                      <div className="relative mt-1.5">
+                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input
+                          id="confirmPassword"
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          placeholder="••••••••"
+                          autoComplete="new-password"
+                          required
+                          className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-12 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#064E3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E3B]/15 sm:text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirmPassword((prev) => !prev)}
+                          className="absolute right-1 top-1/2 flex min-h-[42px] min-w-[42px] -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-800"
+                          aria-label={
+                            showConfirmPassword ? t('hidePassword') : t('showPassword')
+                          }
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                        <ShieldCheck className="h-4 w-4 text-[#059669]" />
+                        <span>{t('passwordReqTitle')}</span>
+                      </div>
+                      <div
+                        className={`flex items-center gap-1.5 text-xs ${
+                          rules.minLength ? 'font-medium text-emerald-700' : 'text-slate-600'
+                        }`}
+                      >
+                        <Check
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            rules.minLength ? 'text-emerald-600' : 'text-slate-300'
+                          }`}
+                        />
+                        <span>{t('passwordReqMin8')}</span>
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                        {t('passwordReqEasyNote')}
+                      </p>
+                    </div>
+                  </>
                 )}
 
                 <button
-                  type="button"
-                  onClick={onRetryConnection}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#047857] active:scale-[0.99]"
+                  type="submit"
+                  disabled={submitting}
+                  className="mt-2 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-950/15 transition-all hover:bg-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <RefreshCw className="h-4 w-4" />
-                  <span>{t('retry')}</span>
+                  {submitting && <Loader2 className="h-4 w-4 animate-spin text-[#FBBF24]" />}
+                  <span>
+                    {submitting
+                      ? needsSetup
+                        ? t('creatingAccount')
+                        : t('signingIn')
+                      : needsSetup
+                      ? t('createAdminBtn')
+                      : t('loginSignInTitleShort')}
+                  </span>
+                  {!submitting && <ArrowRight className="h-4 w-4 text-[#FBBF24]" />}
                 </button>
-              </div>
-            ) : (
-              <>
-                <div className="mb-6">
-                  <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-                    {needsSetup ? t('authCreateAdminTitle') : t('authSignInTitle')}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-                    {needsSetup ? t('authCreateAdminDesc') : t('authSignInDesc')}
-                  </p>
-                </div>
-
-                {setupSuccessMsg && (
-                  <div
-                    role="status"
-                    className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>{setupSuccessMsg}</span>
-                  </div>
-                )}
-
-                {error && (
-                  <div
-                    role="alert"
-                    className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
-                  >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                  {needsSetup && (
-                    <div>
-                      <label
-                        htmlFor="fullName"
-                        className="block text-sm font-medium text-slate-700"
-                      >
-                        {t('fullNameLabel')}
-                      </label>
-                      <input
-                        id="fullName"
-                        type="text"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder={t('fullNamePlaceholder')}
-                        autoComplete="name"
-                        className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#059669] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#059669]/15 sm:text-sm"
-                      />
-                    </div>
-                  )}
-
-                  <div>
-                    <label htmlFor="username" className="block text-sm font-medium text-slate-700">
-                      {t('usernameLabel')}
-                    </label>
-                    <div className="relative mt-1.5">
-                      <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <input
-                        id="username"
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder={t('usernamePlaceholder')}
-                        autoComplete="username"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        required
-                        className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-3.5 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#059669] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#059669]/15 sm:text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                      {t('passwordLabel')}
-                    </label>
-                    <div className="relative mt-1.5">
-                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <input
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••"
-                        autoComplete={needsSetup ? 'new-password' : 'current-password'}
-                        required
-                        className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-12 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#059669] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#059669]/15 sm:text-sm"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        className="absolute right-1 top-1/2 flex min-h-[42px] min-w-[42px] -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-800"
-                        aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {needsSetup && (
-                    <>
-                      <div>
-                        <label
-                          htmlFor="confirmPassword"
-                          className="block text-sm font-medium text-slate-700"
-                        >
-                          {t('confirmPasswordLabel')}
-                        </label>
-                        <div className="relative mt-1.5">
-                          <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                          <input
-                            id="confirmPassword"
-                            type={showConfirmPassword ? 'text' : 'password'}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="••••••••"
-                            autoComplete="new-password"
-                            required
-                            className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-12 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#059669] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#059669]/15 sm:text-sm"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword((prev) => !prev)}
-                            className="absolute right-1 top-1/2 flex min-h-[42px] min-w-[42px] -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-800"
-                            aria-label={
-                              showConfirmPassword ? t('hidePassword') : t('showPassword')
-                            }
-                          >
-                            {showConfirmPassword ? (
-                              <EyeOff className="h-4 w-4" />
-                            ) : (
-                              <Eye className="h-4 w-4" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                          <ShieldCheck className="h-4 w-4 text-[#059669]" />
-                          <span>{t('passwordReqTitle')}</span>
-                        </div>
-                        <div
-                          className={`flex items-center gap-1.5 text-xs ${
-                            rules.minLength ? 'font-medium text-emerald-700' : 'text-slate-600'
-                          }`}
-                        >
-                          <Check
-                            className={`h-3.5 w-3.5 shrink-0 ${
-                              rules.minLength ? 'text-emerald-600' : 'text-slate-300'
-                            }`}
-                          />
-                          <span>{t('passwordReqMin8')}</span>
-                        </div>
-                        <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-                          {t('passwordReqEasyNote')}
-                        </p>
-                      </div>
-                    </>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="mt-2 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-900/15 transition-all hover:bg-[#047857] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#059669] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {submitting ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <ArrowRight className="h-4 w-4" />
-                    )}
-                    <span>
-                      {submitting
-                        ? needsSetup
-                          ? t('creatingAccount')
-                          : t('signingIn')
-                        : needsSetup
-                        ? t('createAdminBtn')
-                        : t('login')}
-                    </span>
-                  </button>
-                </form>
-              </>
-            )}
-          </div>
+              </form>
+            </>
+          )}
 
           {/* Dedicated Install App Button on Login Screen */}
-          <div className="mt-4">
+          <div className="mt-5">
             <PWAInstallButton variant="login" />
           </div>
 
-          <p className="mt-5 text-center text-xs text-slate-500 lg:hidden">
+          <p className="mt-5 text-center text-xs text-slate-400 lg:hidden">
             {t('onlineMongoFooter')}
           </p>
         </div>
 
         <div className="hidden lg:block" />
       </main>
+
+      {/* Forgot Password Helper Modal */}
+      {showForgotModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowForgotModal(false)}
+        >
+          <div
+            className="pb-safe animate-sheet-up w-full rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-2xl sm:p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3.5">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="h-5 w-5 text-[#059669]" />
+                <h3 className="text-base font-semibold text-slate-900">{t('loginForgotTitle')}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(false)}
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label={t('close')}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">{t('loginForgotDesc')}</p>
+            <button
+              type="button"
+              onClick={() => setShowForgotModal(false)}
+              className="mt-5 min-h-[48px] w-full rounded-xl bg-[#064E3B] py-2.5 text-sm font-semibold text-white hover:bg-[#059669] sm:min-h-[44px]"
+            >
+              {t('close')}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
