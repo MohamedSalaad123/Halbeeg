@@ -1,12 +1,13 @@
-import { Edit3, Eye, Plus, Search, Trash2, Truck, User, X } from 'lucide-react';
+import { Edit3, Eye, Plus, Printer, Search, Trash2, Truck, User, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BrandLogo } from '../components/BrandLogo';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PhotoUploadField } from '../components/PhotoUploadField';
 import type { FeedbackMessage } from '../components/ToastBanner';
 import { ToastBanner } from '../components/ToastBanner';
 import { useLanguage } from '../i18n';
-import { apiFetch, formatUSD } from '../lib/api';
+import { apiFetch, formatUSD, getTodayDate } from '../lib/api';
 import { isSafePhotoSrc } from '../lib/imageUpload';
 import type { Vehicle, VehicleOwnership, VehicleStatus } from '../types';
 
@@ -225,15 +226,16 @@ export function VehiclesPage() {
       : 'text-slate-500';
 
   return (
-    <div className="space-y-5">
-      <ToastBanner message={feedback} onDismiss={() => setFeedback(null)} />
+    <>
+      <div className={`space-y-5 ${viewingVehicle ? 'no-print' : ''}`}>
+        <ToastBanner message={feedback} onDismiss={() => setFeedback(null)} />
 
-      {/* Header & Controls */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">{t('registeredFleet')}</h2>
-          <p className="text-sm text-slate-500">{t('registeredFleetSub')}</p>
-        </div>
+        {/* Header & Controls */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">{t('registeredFleet')}</h2>
+            <p className="text-sm text-slate-500">{t('registeredFleetSub')}</p>
+          </div>
         <button
           type="button"
           onClick={openAddModal}
@@ -316,10 +318,26 @@ export function VehiclesPage() {
           </div>
         ) : (
           <>
+            <div className="border-b border-slate-100 px-4 py-2.5 text-xs text-slate-500 sm:px-5">
+              {t('tapVehicleHint')}
+            </div>
+
             {/* Mobile Cards */}
             <div className="divide-y divide-slate-100 md:hidden">
               {filteredVehicles.map((v) => (
-                <div key={v.id} className="space-y-3 p-4">
+                <div
+                  key={v.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setViewingVehicle(v)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setViewingVehicle(v);
+                    }
+                  }}
+                  className="cursor-pointer space-y-3 p-4 transition-colors hover:bg-slate-50/80 active:bg-slate-100/70"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
@@ -393,10 +411,13 @@ export function VehiclesPage() {
                         {formatUSD(v.total_income ?? 0)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        onClick={() => setViewingVehicle(v)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setViewingVehicle(v);
+                        }}
                         className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
                         aria-label={`${t('view')} ${v.name}`}
                       >
@@ -404,7 +425,10 @@ export function VehiclesPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEditModal(v)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditModal(v);
+                        }}
                         className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-[#047857] hover:bg-slate-50"
                         aria-label={`${t('edit')} ${v.name}`}
                       >
@@ -412,7 +436,10 @@ export function VehiclesPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setDeleteTarget(v)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteTarget(v);
+                        }}
                         className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-red-600 hover:bg-red-50"
                         aria-label={`${t('delete')} ${v.name}`}
                       >
@@ -441,7 +468,18 @@ export function VehiclesPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredVehicles.map((v) => (
-                    <tr key={v.id} className="hover:bg-slate-50/70">
+                    <tr
+                      key={v.id}
+                      tabIndex={0}
+                      onClick={() => setViewingVehicle(v)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setViewingVehicle(v);
+                        }
+                      }}
+                      className="cursor-pointer transition-colors hover:bg-emerald-50/40 focus-visible:bg-emerald-50/40 focus-visible:outline-none"
+                    >
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
@@ -504,11 +542,14 @@ export function VehiclesPage() {
                       <td className="px-4 py-3.5 text-right font-mono font-medium text-[#16A34A] tabular-nums">
                         {formatUSD(v.total_income ?? 0)}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
-                            onClick={() => setViewingVehicle(v)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setViewingVehicle(v);
+                            }}
                             className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
                             title={t('view')}
                             aria-label={`${t('view')} ${v.name}`}
@@ -517,7 +558,10 @@ export function VehiclesPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => openEditModal(v)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditModal(v);
+                            }}
                             className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#047857]"
                             title={t('edit')}
                             aria-label={`${t('edit')} ${v.name}`}
@@ -526,7 +570,10 @@ export function VehiclesPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setDeleteTarget(v)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteTarget(v);
+                            }}
                             className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
                             title={t('delete')}
                             aria-label={`${t('delete')} ${v.name}`}
@@ -772,132 +819,6 @@ export function VehiclesPage() {
         </div>
       )}
 
-      {/* View Vehicle Details Modal */}
-      {viewingVehicle && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-xl sm:max-w-lg sm:rounded-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <div>
-                <h3 className="text-base font-semibold text-slate-900">{viewingVehicle.name}</h3>
-                <p className="font-mono text-xs text-slate-500">{viewingVehicle.plate_number}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setViewingVehicle(null)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                aria-label={t('close')}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {(isSafePhotoSrc(viewingVehicle.vehicle_photo) ||
-              isSafePhotoSrc(viewingVehicle.driver_photo)) && (
-              <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-300">
-                  {isSafePhotoSrc(viewingVehicle.vehicle_photo) ? (
-                    <img
-                      src={viewingVehicle.vehicle_photo}
-                      alt={viewingVehicle.name}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <Truck className="h-7 w-7" />
-                  )}
-                </div>
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-slate-300">
-                    {isSafePhotoSrc(viewingVehicle.driver_photo) ? (
-                      <img
-                        src={viewingVehicle.driver_photo}
-                        alt={viewingVehicle.driver_name}
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <User className="h-5 w-5" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px] text-slate-500">{t('driverCol')}</div>
-                    <div className="truncate text-sm font-semibold text-slate-900">
-                      {viewingVehicle.driver_name}
-                    </div>
-                    <div className="truncate font-mono text-xs text-slate-500">
-                      {viewingVehicle.driver_phone}
-                    </div>
-                    {viewingVehicle.driver_id_number && (
-                      <div className="truncate font-mono text-xs text-slate-600">
-                        ID: {viewingVehicle.driver_id_number}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {isSafePhotoSrc(viewingVehicle.driver_id_photo) && (
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700">
-                  <span>{t('driverIdPhotoLabel')}</span>
-                  {viewingVehicle.driver_id_number && (
-                    <span className="font-mono text-slate-500">
-                      {viewingVehicle.driver_id_number}
-                    </span>
-                  )}
-                </div>
-                <img
-                  src={viewingVehicle.driver_id_photo}
-                  alt={t('driverIdPhotoLabel')}
-                  referrerPolicy="no-referrer"
-                  className="mt-2 max-h-48 w-full rounded-lg border border-slate-200 bg-white object-contain"
-                />
-              </div>
-            )}
-
-            <dl className="mt-4 divide-y divide-slate-100 text-sm">
-              {[
-                [t('vehicleTypeLabel').replace(' *', ''), translateVehicleType(viewingVehicle.vehicle_type)],
-                [t('driverCol'), viewingVehicle.driver_name],
-                [t('driverPhoneLabel').replace(' *', ''), viewingVehicle.driver_phone],
-                [t('driverIdCol'), viewingVehicle.driver_id_number || '—'],
-                [t('ownershipCol'), ownershipLabel(viewingVehicle.ownership)],
-                [
-                  t('dailyRentalCol'),
-                  viewingVehicle.ownership === 'rented'
-                    ? formatUSD(viewingVehicle.daily_rental_amount)
-                    : '— ($0.00)',
-                ],
-                [t('statusCol'), statusLabel(viewingVehicle.status)],
-                [t('workingDaysLogged'), String(viewingVehicle.working_days ?? 0)],
-                [t('totalTripsLogged'), String(viewingVehicle.total_trips ?? 0)],
-                [t('totalIncomeGenerated'), formatUSD(viewingVehicle.total_income ?? 0)],
-              ].map(([label, val]) => (
-                <div key={label} className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="text-slate-500">{label}</dt>
-                  <dd className="text-right font-medium text-slate-900 tabular-nums">{val}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setViewingVehicle(null)}
-                className="min-h-[44px] w-full rounded-lg bg-[#064E3B] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] sm:w-auto"
-              >
-                {t('close')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={t('deleteVehicleTitle')}
@@ -907,6 +828,324 @@ export function VehiclesPage() {
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setDeleteTarget(null)}
       />
-    </div>
+      </div>
+
+      {/* View & Print Vehicle Information Table Modal */}
+      {viewingVehicle && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4 print:static print:block print:bg-white print:p-0"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setViewingVehicle(null)}
+        >
+          <div
+            className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-w-2xl sm:rounded-xl sm:p-6 print:max-h-none print:overflow-visible print:rounded-none print:border-0 print:p-0 print:shadow-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Screen Header */}
+            <div className="no-print flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[#059669]">{t('vehicleSheetTitle')}</div>
+                <h3 className="truncate text-lg font-semibold text-slate-900">
+                  {viewingVehicle.name}
+                </h3>
+                <p className="font-mono text-xs text-slate-500">{viewingVehicle.plate_number}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#047857] whitespace-nowrap"
+                >
+                  <Printer className="h-4 w-4" />
+                  <span>{t('printVehicleInfoBtn')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewingVehicle(null)}
+                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                  aria-label={t('close')}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Print Header */}
+            <div className="hidden print-only mb-5 border-b-2 border-[#064E3B] pb-4">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <BrandLogo size={40} variant="dark" />
+                  <div>
+                    <div className="text-base font-bold text-[#064E3B]">{t('brandName')}</div>
+                    <h1 className="text-xl font-bold text-slate-900">{t('vehicleSheetTitle')}</h1>
+                  </div>
+                </div>
+                <div className="text-right text-xs text-slate-600">
+                  <div className="font-mono font-semibold text-slate-900">
+                    {viewingVehicle.plate_number}
+                  </div>
+                  <div>
+                    {t('printedOnLabel')}: <span className="font-mono">{getTodayDate()}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-5 print:mt-0">
+              {/* 1. Vehicle & Driver Information Table */}
+              <div className="print-avoid-break">
+                <h4 className="mb-2 text-xs font-semibold text-slate-700">
+                  {t('vehicleSpecSection')}
+                </h4>
+                <div className="overflow-hidden rounded-lg border border-slate-200">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <th className="w-2/5 border-r border-slate-200 px-3.5 py-2.5">
+                          {t('fieldCol')}
+                        </th>
+                        <th className="px-3.5 py-2.5">{t('valueCol')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('vehicleNameLabel').replace(' *', '')}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-semibold text-slate-900">
+                          {viewingVehicle.name}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('plateCol')}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono font-semibold text-slate-900">
+                          {viewingVehicle.plate_number}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('vehicleTypeLabel').replace(' *', '')}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-slate-800">
+                          {translateVehicleType(viewingVehicle.vehicle_type)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('statusCol')}
+                        </td>
+                        <td className={`px-3.5 py-2.5 font-semibold ${statusColor(viewingVehicle.status)}`}>
+                          {statusLabel(viewingVehicle.status)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('ownershipCol')}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-slate-800">
+                          {ownershipLabel(viewingVehicle.ownership)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('dailyRentalCol')}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono text-slate-800 tabular-nums">
+                          {viewingVehicle.ownership === 'rented'
+                            ? formatUSD(viewingVehicle.daily_rental_amount)
+                            : '— ($0.00)'}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('driverCol')}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-medium text-slate-900">
+                          {viewingVehicle.driver_name}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('driverPhoneLabel').replace(' *', '')}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono text-slate-800">
+                          {viewingVehicle.driver_phone}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('driverIdCol')}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono text-slate-800">
+                          {viewingVehicle.driver_id_number || '—'}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 2. Operational & Financial Summary Table */}
+              <div className="print-avoid-break">
+                <h4 className="mb-2 text-xs font-semibold text-slate-700">
+                  {t('vehicleSummarySection')}
+                </h4>
+                <div className="overflow-hidden rounded-lg border border-slate-200">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <th className="w-2/5 border-r border-slate-200 px-3.5 py-2.5">
+                          {t('fieldCol')}
+                        </th>
+                        <th className="px-3.5 py-2.5 text-right">{t('valueCol')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('workingDaysLogged')}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono font-medium text-slate-900 tabular-nums">
+                          {viewingVehicle.working_days ?? 0}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('totalTripsLogged')}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono font-medium text-slate-900 tabular-nums">
+                          {viewingVehicle.total_trips ?? 0}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('totalIncomeGenerated')}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-[#16A34A] tabular-nums">
+                          {formatUSD(viewingVehicle.total_income ?? 0)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                          {t('totalExpensesGenerated')}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-[#DC2626] tabular-nums">
+                          {formatUSD(viewingVehicle.total_expenses ?? 0)}
+                        </td>
+                      </tr>
+                      {(viewingVehicle.ownership === 'rented' ||
+                        (viewingVehicle.total_rental ?? 0) > 0) && (
+                        <tr>
+                          <td className="border-r border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-medium text-slate-600">
+                            {t('totalRentalGenerated')}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-[#B45309] tabular-nums">
+                            {formatUSD(viewingVehicle.total_rental ?? 0)}
+                          </td>
+                        </tr>
+                      )}
+                      {(() => {
+                        const netVal =
+                          viewingVehicle.net_balance ??
+                          (viewingVehicle.total_income ?? 0) -
+                            (viewingVehicle.total_expenses ?? 0) -
+                            (viewingVehicle.total_rental ?? 0);
+                        return (
+                          <tr className="bg-slate-50/80">
+                            <td className="border-r border-slate-200 px-3.5 py-2.5 font-semibold text-slate-900">
+                              {t('netBalanceGenerated')}
+                            </td>
+                            <td
+                              className={`px-3.5 py-2.5 text-right font-mono font-bold tabular-nums ${
+                                netVal >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                              }`}
+                            >
+                              {formatUSD(netVal)}
+                            </td>
+                          </tr>
+                        );
+                      })()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 3. Photos (if uploaded) */}
+              {(isSafePhotoSrc(viewingVehicle.vehicle_photo) ||
+                isSafePhotoSrc(viewingVehicle.driver_photo) ||
+                isSafePhotoSrc(viewingVehicle.driver_id_photo)) && (
+                <div className="print-avoid-break">
+                  <h4 className="mb-2 text-xs font-semibold text-slate-700">
+                    {t('vehiclePhotosSection')}
+                  </h4>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {isSafePhotoSrc(viewingVehicle.vehicle_photo) && (
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                        <div className="mb-1.5 text-[11px] font-medium text-slate-600">
+                          {t('vehiclePhotoLabel')}
+                        </div>
+                        <img
+                          src={viewingVehicle.vehicle_photo}
+                          alt={viewingVehicle.name}
+                          referrerPolicy="no-referrer"
+                          className="h-28 w-full rounded border border-slate-200 bg-white object-cover"
+                        />
+                      </div>
+                    )}
+                    {isSafePhotoSrc(viewingVehicle.driver_photo) && (
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                        <div className="mb-1.5 text-[11px] font-medium text-slate-600">
+                          {t('driverPhotoLabel')}
+                        </div>
+                        <img
+                          src={viewingVehicle.driver_photo}
+                          alt={viewingVehicle.driver_name}
+                          referrerPolicy="no-referrer"
+                          className="h-28 w-full rounded border border-slate-200 bg-white object-cover"
+                        />
+                      </div>
+                    )}
+                    {isSafePhotoSrc(viewingVehicle.driver_id_photo) && (
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                        <div className="mb-1.5 text-[11px] font-medium text-slate-600">
+                          {t('driverIdPhotoLabel')}
+                        </div>
+                        <img
+                          src={viewingVehicle.driver_id_photo}
+                          alt={t('driverIdPhotoLabel')}
+                          referrerPolicy="no-referrer"
+                          className="h-28 w-full rounded border border-slate-200 bg-white object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="no-print mt-5 flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setViewingVehicle(null)}
+                className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:w-auto"
+              >
+                {t('close')}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#059669] px-5 py-2 text-sm font-semibold text-white hover:bg-[#047857] sm:w-auto"
+              >
+                <Printer className="h-4 w-4" />
+                <span>{t('printVehicleInfoBtn')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

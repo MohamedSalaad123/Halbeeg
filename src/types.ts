@@ -93,6 +93,9 @@ export interface Vehicle {
   updated_at: string;
   total_trips?: number;
   total_income?: number;
+  total_expenses?: number;
+  total_rental?: number;
+  net_balance?: number;
   working_days?: number;
 }
 

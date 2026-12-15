@@ -43,8 +43,19 @@ function serializeVehicle(
     createdAt: Date;
     updatedAt: Date;
   },
-  stats?: { totalTrips: number; totalIncome: number; workingDays: number }
+  stats?: {
+    totalTrips: number;
+    totalIncome: number;
+    totalExpenses: number;
+    totalRental: number;
+    workingDays: number;
+  }
 ) {
+  const totalIncome = Math.round((stats?.totalIncome ?? 0) * 100) / 100;
+  const totalExpenses = Math.round((stats?.totalExpenses ?? 0) * 100) / 100;
+  const totalRental = Math.round((stats?.totalRental ?? 0) * 100) / 100;
+  const netBalance = Math.round((totalIncome - totalExpenses - totalRental) * 100) / 100;
+
   return {
     id: v._id.toString(),
     name: v.name,
@@ -62,7 +73,10 @@ function serializeVehicle(
     created_at: v.createdAt.toISOString(),
     updated_at: v.updatedAt.toISOString(),
     total_trips: stats?.totalTrips ?? 0,
-    total_income: Math.round((stats?.totalIncome ?? 0) * 100) / 100,
+    total_income: totalIncome,
+    total_expenses: totalExpenses,
+    total_rental: totalRental,
+    net_balance: netBalance,
     working_days: stats?.workingDays ?? 0,
   };
 }
@@ -70,11 +84,20 @@ function serializeVehicle(
 router.get('/', async (req: AuthenticatedRequest, res, next) => {
   try {
     const vehicleFilter: Record<string, unknown> = {};
-    if (req.user?.role === 'driver' && req.user.assignedVehicleId) {
-      vehicleFilter._id = req.user.assignedVehicleId;
+    const driverVehicleObjId =
+      req.user?.role === 'driver' && req.user.assignedVehicleId
+        ? requireObjectId(req.user.assignedVehicleId, 'Assigned Vehicle ID')
+        : null;
+
+    if (driverVehicleObjId) {
+      vehicleFilter._id = driverVehicleObjId;
     }
 
-    const [vehicles, workStats] = await Promise.all([
+    const matchStage = driverVehicleObjId
+      ? [{ $match: { vehicleId: driverVehicleObjId } }]
+      : [];
+
+    const [vehicles, workStats, expenseStats, rentalStats] = await Promise.all([
       VehicleModel.find(vehicleFilter).sort({ createdAt: -1 }).lean(),
       DailyWorkModel.aggregate<{
         _id: { toString(): string };
@@ -82,15 +105,7 @@ router.get('/', async (req: AuthenticatedRequest, res, next) => {
         totalIncome: number;
         dates: string[];
       }>([
-        ...(req.user?.role === 'driver' && req.user.assignedVehicleId
-          ? [
-              {
-                $match: {
-                  vehicleId: requireObjectId(req.user.assignedVehicleId, 'Assigned Vehicle ID'),
-                },
-              },
-            ]
-          : []),
+        ...matchStage,
         {
           $group: {
             _id: '$vehicleId',
@@ -100,21 +115,48 @@ router.get('/', async (req: AuthenticatedRequest, res, next) => {
           },
         },
       ]),
+      ExpenseModel.aggregate<{
+        _id: { toString(): string };
+        totalExpenses: number;
+      }>([
+        ...matchStage,
+        {
+          $group: {
+            _id: '$vehicleId',
+            totalExpenses: { $sum: '$amount' },
+          },
+        },
+      ]),
+      RentalObligationModel.aggregate<{
+        _id: { toString(): string };
+        totalRental: number;
+      }>([
+        ...matchStage,
+        {
+          $group: {
+            _id: '$vehicleId',
+            totalRental: { $sum: '$dailyRate' },
+          },
+        },
+      ]),
     ]);
 
-    const statsMap = new Map(
-      workStats.map((s) => [
-        s._id.toString(),
-        {
-          totalTrips: s.totalTrips,
-          totalIncome: s.totalIncome,
-          workingDays: s.dates.length,
-        },
-      ])
-    );
+    const workMap = new Map(workStats.map((s) => [s._id.toString(), s]));
+    const expMap = new Map(expenseStats.map((s) => [s._id.toString(), s.totalExpenses]));
+    const rentMap = new Map(rentalStats.map((s) => [s._id.toString(), s.totalRental]));
 
     res.json({
-      vehicles: vehicles.map((v) => serializeVehicle(v, statsMap.get(v._id.toString()))),
+      vehicles: vehicles.map((v) => {
+        const vid = v._id.toString();
+        const w = workMap.get(vid);
+        return serializeVehicle(v, {
+          totalTrips: w?.totalTrips ?? 0,
+          totalIncome: w?.totalIncome ?? 0,
+          totalExpenses: expMap.get(vid) ?? 0,
+          totalRental: rentMap.get(vid) ?? 0,
+          workingDays: w?.dates.length ?? 0,
+        });
+      }),
     });
   } catch (err) {
     next(err);
