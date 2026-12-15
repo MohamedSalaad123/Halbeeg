@@ -382,15 +382,15 @@ export function AuthPage({
                       placeholder="••••••••"
                       autoComplete={needsSetup ? 'new-password' : 'current-password'}
                       required
-                      className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-20 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#064E3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E3B]/15 sm:text-sm"
+                      className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-12 text-base text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#064E3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E3B]/15 sm:text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-1.5 top-1/2 flex min-h-[40px] items-center rounded-lg px-2.5 text-[11px] font-bold tracking-wider text-[#059669] transition-colors hover:bg-emerald-50 hover:text-[#064E3B]"
+                      className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700"
                       aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                     >
-                      {showPassword ? t('loginHideText') : t('loginShowText')}
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>

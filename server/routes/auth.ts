@@ -12,7 +12,6 @@ import {
   hashPassword,
   recordFailedLoginAttempt,
   requireAuth,
-  setAuthCookie,
   signAuthToken,
   validatePasswordStrength,
   verifyPassword,
@@ -58,6 +57,7 @@ router.get('/status', async (req, res, next) => {
       return;
     }
 
+    clearAuthCookie(res);
     const token = extractTokenFromRequest(req);
     const user = token ? await verifyTokenAndLoadUser(token) : null;
 
@@ -207,7 +207,7 @@ router.post('/login', async (req, res, next) => {
     );
 
     const token = signAuthToken(authUser);
-    setAuthCookie(res, token);
+    clearAuthCookie(res);
 
     res.json({
       authenticated: true,
@@ -278,7 +278,7 @@ router.post('/change-password', requireAuth, async (req: AuthenticatedRequest, r
     );
 
     const newToken = signAuthToken(updatedUser);
-    setAuthCookie(res, newToken);
+    clearAuthCookie(res);
 
     res.json({
       success: true,

@@ -5,7 +5,6 @@ import jwt from 'jsonwebtoken';
 import {
   connectToDatabase,
   getDbStatus,
-  getMongoUri,
   isDbConnected,
   LoginAttemptModel,
   UserModel,
@@ -59,11 +58,7 @@ function getJwtSecret(): string {
   if (envSecret) return envSecret;
 
   if (!cachedFallbackSecret) {
-    const seed = getMongoUri() || process.cwd();
-    cachedFallbackSecret = crypto
-      .createHmac('sha256', 'haulledger-jwt-fallback-key')
-      .update(seed)
-      .digest('hex');
+    cachedFallbackSecret = crypto.randomBytes(32).toString('hex');
   }
   return cachedFallbackSecret;
 }
@@ -106,11 +101,6 @@ export function extractTokenFromRequest(req: Request): string | null {
   if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
     if (token) return token;
-  }
-
-  const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
-  if (typeof cookieToken === 'string' && cookieToken.trim()) {
-    return cookieToken.trim();
   }
 
   return null;

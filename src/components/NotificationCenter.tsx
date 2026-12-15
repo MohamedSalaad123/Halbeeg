@@ -38,11 +38,13 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
   // Real-time Server-Sent Events subscription
   useEffect(() => {
     const token = getAuthToken();
+    if (!token) return;
+
     const streamUrl = resolveApiUrl(
-      token ? `/api/notifications/stream?token=${encodeURIComponent(token)}` : '/api/notifications/stream'
+      `/api/notifications/stream?token=${encodeURIComponent(token)}`
     );
 
-    const es = new EventSource(streamUrl, { withCredentials: true });
+    const es = new EventSource(streamUrl);
 
     es.addEventListener('notification', (event) => {
       try {

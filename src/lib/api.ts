@@ -1,31 +1,34 @@
-const TOKEN_STORAGE_KEY = 'haulledger_jwt_token';
+const LEGACY_TOKEN_STORAGE_KEY = 'haulledger_jwt_token';
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
+let memoryAuthToken: string | null = null;
 let unauthorizedListener: (() => void) | null = null;
+
+// Remove any previously persisted browser tokens so every fresh visit requires sign-in
+try {
+  window.localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+  window.sessionStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+} catch {
+  // Ignore storage access errors
+}
 
 export function setUnauthorizedListener(listener: (() => void) | null): void {
   unauthorizedListener = listener;
 }
 
 export function getAuthToken(): string | null {
-  try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return memoryAuthToken;
 }
 
 export function setAuthToken(token: string): void {
-  try {
-    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  } catch {
-    // Ignore storage quota errors
-  }
+  memoryAuthToken = token || null;
 }
 
 export function clearAuthToken(): void {
+  memoryAuthToken = null;
   try {
-    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+    window.sessionStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
   } catch {
     // Ignore
   }
