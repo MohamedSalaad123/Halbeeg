@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { SidebarLayout } from './components/SidebarLayout';
 import { LanguageProvider, useLanguage } from './i18n';
 import { apiFetch, clearAuthToken, setUnauthorizedListener } from './lib/api';
@@ -158,6 +159,7 @@ export default function App() {
   return (
     <LanguageProvider>
       <AppShell />
+      <OfflineIndicator />
     </LanguageProvider>
   );
 }

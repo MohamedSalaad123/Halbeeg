@@ -207,7 +207,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
             if (editingExpense) resetForm();
             setShowForm((prev) => !prev);
           }}
-          className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+          className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] whitespace-nowrap shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>{showForm ? t('hideExpenseForm') : t('recordExpenseBtn')}</span>
@@ -216,7 +216,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
 
       {/* Form */}
       {showForm && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="text-base font-semibold text-slate-900">
               {editingExpense ? t('editExpenseTitle') : t('recordExpenseTitle')}
@@ -334,7 +334,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 active:scale-[0.98] sm:min-h-[44px]"
                   >
                     {t('cancel')}
                   </button>
@@ -342,7 +342,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[44px] rounded-lg bg-[#059669] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#047857] disabled:opacity-60"
+                  className="min-h-[48px] rounded-xl bg-[#059669] px-5 py-2 text-sm font-medium text-white transition-all hover:bg-[#047857] active:scale-[0.98] disabled:opacity-60 sm:min-h-[44px]"
                 >
                   {submitting
                     ? t('saving')
@@ -357,7 +357,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
           <div className="relative sm:col-span-2 lg:min-w-[200px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -366,7 +366,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('searchExpensePlaceholder')}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -374,7 +374,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
             value={filterVehicleId}
             onChange={(e) => setFilterVehicleId(e.target.value)}
             aria-label={t('vehicleFilterLabel')}
-            className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:text-sm"
+            className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:text-sm"
           >
             <option value="all">{t('allVehicles')}</option>
             {vehicles.map((v) => (
@@ -388,7 +388,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value as 'all' | ExpenseCategory)}
             aria-label={t('categoryLabel')}
-            className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:text-sm"
+            className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:text-sm"
           >
             <option value="all">{t('allCategories')}</option>
             {EXPENSE_CATEGORIES.map((cat) => (
@@ -404,7 +404,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
               value={filterStartDate}
               onChange={(e) => setFilterStartDate(e.target.value)}
               aria-label={t('startDateLabel')}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm text-slate-700 focus:border-[#059669] focus:outline-none sm:w-auto"
+              className="min-h-[44px] w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:w-auto sm:text-sm"
             />
             <span className="text-xs text-slate-400">{t('dateTo')}</span>
             <input
@@ -412,7 +412,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
               value={filterEndDate}
               onChange={(e) => setFilterEndDate(e.target.value)}
               aria-label={t('endDateLabel')}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm text-slate-700 focus:border-[#059669] focus:outline-none sm:w-auto"
+              className="min-h-[44px] w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:w-auto sm:text-sm"
             />
           </div>
         </div>
@@ -429,7 +429,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
       </div>
 
       {/* Table / Cards */}
-      <div className="rounded-xl border border-slate-200 bg-white">
+      <div className="rounded-2xl border border-slate-200 bg-white">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">{t('loading')}</div>
         ) : expenses.length === 0 ? (
@@ -456,18 +456,18 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
                       {formatUSD(exp.amount)}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-2">
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-2.5">
                     <span className="text-xs font-medium text-slate-600">
                       {categoryLabel(exp.category)}
                       {!isDriver && exp.submitted_by_role === 'driver' && exp.submitted_by_name
                         ? ` · ${t('submittedByLabel')}: ${exp.submitted_by_name}`
                         : ''}
                     </span>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleEdit(exp)}
-                        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-[#047857] hover:bg-slate-50"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-[#047857] transition-transform hover:bg-slate-50 active:scale-95"
                         aria-label={t('edit')}
                       >
                         <Edit3 className="h-4 w-4" />
@@ -475,7 +475,7 @@ export function ExpensesPage({ user }: { user: AuthUser }) {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(exp)}
-                        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-red-600 hover:bg-red-50"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-red-600 transition-transform hover:bg-red-50 active:scale-95"
                         aria-label={t('delete')}
                       >
                         <Trash2 className="h-4 w-4" />

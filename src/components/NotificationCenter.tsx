@@ -153,7 +153,7 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="relative flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50"
+          className="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-all hover:bg-slate-50 active:scale-95"
           aria-label={`${t('notifTitle')} (${unreadCount} ${t('notifUnreadLabel')})`}
           aria-expanded={open}
         >
@@ -169,7 +169,7 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
           <div
             role="region"
             aria-label={t('notifTitle')}
-            className="fixed left-3 right-3 top-16 z-40 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
+            className="fixed left-3 right-3 top-16 z-40 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
               <div className="flex items-center gap-2">

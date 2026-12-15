@@ -15,6 +15,7 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { BrandLogo } from '../components/BrandLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 import { useLanguage } from '../i18n';
 import { apiFetch, checkPasswordRules, setAuthToken } from '../lib/api';
 import type { AuthUser } from '../types';
@@ -123,8 +124,9 @@ export function AuthPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-[#064E3B] px-4 py-6 sm:py-10">
-      {/* Top Language Switcher Bar */}
-      <div className="mx-auto flex w-full max-w-md items-center justify-end">
+      {/* Top Language & Install Bar */}
+      <div className="mx-auto flex w-full max-w-md items-center justify-end gap-2">
+        <PWAInstallButton variant="header" />
         <LanguageSwitcher variant="dark" />
       </div>
 

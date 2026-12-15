@@ -19,6 +19,7 @@ import { isSafePhotoSrc } from '../lib/imageUpload';
 import { BrandLogo } from './BrandLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NotificationCenter } from './NotificationCenter';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SidebarLayoutProps {
   activeSection: NavSection;
@@ -136,14 +137,17 @@ export function SidebarLayout({
             <div className="truncate text-sm font-medium text-white">{user.fullName}</div>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-emerald-100/90 transition-colors hover:bg-red-500/20 hover:text-red-100 whitespace-nowrap"
-        >
-          <LogOut className="h-4 w-4 shrink-0" />
-          <span>{t('logout')}</span>
-        </button>
+        <div className="space-y-1.5">
+          <PWAInstallButton variant="sidebar" />
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-emerald-100/90 transition-colors hover:bg-red-500/20 hover:text-red-100 whitespace-nowrap"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span>{t('logout')}</span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -169,16 +173,19 @@ export function SidebarLayout({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 sm:h-16 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="no-print pt-safe sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-slate-200/90 bg-white/95 px-3 backdrop-blur-md sm:h-16 sm:gap-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition-transform active:scale-95 hover:bg-slate-50 lg:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="h-5 w-5" />
             </button>
+            <div className="shrink-0 lg:hidden">
+              <BrandLogo size={28} variant="dark" />
+            </div>
             <div className="flex min-w-0 items-center gap-2 text-sm text-slate-500">
               <span className="hidden font-medium text-slate-500 sm:inline">{t('brandName')}</span>
               <span className="hidden text-slate-300 sm:inline" aria-hidden="true">
@@ -190,23 +197,24 @@ export function SidebarLayout({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <PWAInstallButton variant="header" />
             {!isDriver && <NotificationCenter onNavigate={onNavigate} />}
             <LanguageSwitcher variant="light" />
             {headerAction && <div className="hidden sm:block">{headerAction}</div>}
           </div>
         </header>
 
-        <main className="print-container mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 pb-20 sm:px-6 sm:py-6 lg:px-8 lg:pb-8">
+        <main className="print-container mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:pb-8">
           {children}
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar (one-handed thumb access, <= 56px height) */}
+      {/* Mobile Bottom Navigation Bar (one-handed thumb access with safe area inset) */}
       <nav
-        className={`no-print fixed bottom-0 left-0 right-0 z-30 grid h-14 ${
+        className={`no-print pb-safe fixed bottom-0 left-0 right-0 z-30 grid ${
           isDriver ? 'grid-cols-4' : 'grid-cols-5'
-        } border-t border-slate-200 bg-white/95 backdrop-blur-md lg:hidden`}
+        } border-t border-slate-200/90 bg-white/95 shadow-[0_-4px_16px_rgba(15,23,42,0.04)] backdrop-blur-md lg:hidden`}
         aria-label="Mobile quick navigation"
       >
         {(isDriver ? DRIVER_NAV_ITEMS : ADMIN_MOBILE_PRIMARY_TABS).map((item) => {
@@ -217,11 +225,17 @@ export function SidebarLayout({
               key={item.id}
               type="button"
               onClick={() => handleSelect(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
-                active ? 'text-[#059669]' : 'text-slate-500 hover:text-slate-900'
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium tracking-tight transition-transform active:scale-95 ${
+                active ? 'font-semibold text-[#059669]' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <Icon className="h-5 w-5 shrink-0" />
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 h-0.5 w-7 rounded-full bg-[#059669]"
+                />
+              )}
+              <Icon className="h-[22px] w-[22px] shrink-0" strokeWidth={active ? 2.3 : 1.85} />
               <span className="max-w-full truncate px-0.5">{navLabel(item.id)}</span>
             </button>
           );
@@ -230,16 +244,25 @@ export function SidebarLayout({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className={`flex flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+            className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium tracking-tight transition-transform active:scale-95 ${
               activeSection === 'rental-payments' ||
               activeSection === 'reports' ||
               activeSection === 'users' ||
               activeSection === 'settings'
-                ? 'text-[#059669]'
+                ? 'font-semibold text-[#059669]'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Menu className="h-5 w-5 shrink-0" />
+            {(activeSection === 'rental-payments' ||
+              activeSection === 'reports' ||
+              activeSection === 'users' ||
+              activeSection === 'settings') && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 h-0.5 w-7 rounded-full bg-[#059669]"
+              />
+            )}
+            <Menu className="h-[22px] w-[22px] shrink-0" strokeWidth={1.85} />
             <span className="max-w-full truncate px-0.5">{t('nav_more')}</span>
           </button>
         )}

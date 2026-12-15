@@ -126,10 +126,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             <h2 className="text-lg font-semibold text-slate-900">{t('dashOverviewTitle')}</h2>
             <p className="text-sm text-slate-500">{t('dashOverviewSub')}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
             <label
               htmlFor="dashboard-date"
-              className="flex min-h-[44px] flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:flex-none"
+              className="flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 sm:flex-none"
             >
               <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
               <span className="text-xs font-medium text-slate-500">{t('referenceDate')}</span>
@@ -138,57 +138,63 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value || getTodayDate())}
-                className="w-full bg-transparent font-mono text-sm font-medium text-slate-900 focus:outline-none sm:w-auto"
+                className="w-full bg-transparent font-mono text-base font-medium text-slate-900 focus:outline-none sm:w-auto sm:text-sm"
               />
             </label>
 
-            <button
-              type="button"
-              onClick={handlePrintMonthlySummary}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-            >
-              <Printer className="h-4 w-4 text-[#059669]" />
-              <span>{t('printSummaryBtn')}</span>
-            </button>
+            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
+              <button
+                type="button"
+                onClick={handlePrintMonthlySummary}
+                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] sm:min-h-[44px] whitespace-nowrap shrink-0"
+              >
+                <Printer className="h-4 w-4 text-[#059669]" />
+                <span className="truncate">{t('printSummaryBtn')}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('daily-work')}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#047857] whitespace-nowrap shrink-0"
-            >
-              <span>{t('logDailyWork')}</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('daily-work')}
+                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-[#059669] px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#047857] active:scale-[0.98] sm:min-h-[44px] whitespace-nowrap shrink-0"
+              >
+                <span className="truncate">{t('logDailyWork')}</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* 4 Main Financial Cards */}
         <section
           aria-label="Financial Summary"
-          className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
         >
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
             <div className="text-xs font-medium text-slate-500">{t('totalIncome')}</div>
-            <div className="mt-2 font-mono text-2xl font-bold tracking-tight text-[#16A34A] tabular-nums">
+            <div className="mt-1.5 font-mono text-lg font-bold tracking-tight text-[#16A34A] tabular-nums sm:mt-2 sm:text-2xl">
               {formatUSD(financials.totalIncome)}
             </div>
-            <div className="mt-2 text-xs text-slate-500">{t('totalIncomeSub')}</div>
+            <div className="mt-1.5 text-[11px] leading-snug text-slate-500 sm:mt-2 sm:text-xs">
+              {t('totalIncomeSub')}
+            </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
             <div className="text-xs font-medium text-slate-500">{t('totalExpenses')}</div>
-            <div className="mt-2 font-mono text-2xl font-bold tracking-tight text-[#DC2626] tabular-nums">
+            <div className="mt-1.5 font-mono text-lg font-bold tracking-tight text-[#DC2626] tabular-nums sm:mt-2 sm:text-2xl">
               {formatUSD(financials.totalExpenses)}
             </div>
-            <div className="mt-2 text-xs text-slate-500">{t('totalExpensesSub')}</div>
+            <div className="mt-1.5 text-[11px] leading-snug text-slate-500 sm:mt-2 sm:text-xs">
+              {t('totalExpensesSub')}
+            </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
             <div className="text-xs font-medium text-slate-500">{t('totalVehicleRental')}</div>
-            <div className="mt-2 font-mono text-2xl font-bold tracking-tight text-[#B45309] tabular-nums">
+            <div className="mt-1.5 font-mono text-lg font-bold tracking-tight text-[#B45309] tabular-nums sm:mt-2 sm:text-2xl">
               {formatUSD(financials.totalVehicleRental)}
             </div>
-            <div className="mt-2 text-xs text-slate-500 tabular-nums">
+            <div className="mt-1.5 text-[11px] leading-snug text-slate-500 tabular-nums sm:mt-2 sm:text-xs">
               {t('rentalPaidShort')}: {formatUSD(financials.totalRentalPaid)} ·{' '}
               {t('rentalUnpaidShort')}:{' '}
               <span className="font-medium text-slate-700">
@@ -197,62 +203,64 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
             <div className="text-xs font-medium text-slate-500">{t('netBalance')}</div>
             <div
-              className={`mt-2 font-mono text-2xl font-bold tracking-tight tabular-nums ${
+              className={`mt-1.5 font-mono text-lg font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl ${
                 financials.netBalance >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
               }`}
             >
               {formatUSD(financials.netBalance)}
             </div>
-            <div className="mt-2 text-xs text-slate-500">{t('netBalanceSub')}</div>
+            <div className="mt-1.5 text-[11px] leading-snug text-slate-500 sm:mt-2 sm:text-xs">
+              {t('netBalanceSub')}
+            </div>
           </div>
         </section>
 
         {/* Fleet Operational Strip */}
         <section
           aria-label="Fleet Status Today"
-          className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4"
         >
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-5">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-slate-500">{t('totalVehicles')}</div>
-            <div className="mt-1.5 font-mono text-xl font-semibold text-slate-900 tabular-nums">
+            <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums sm:mt-1.5 sm:text-xl">
               {fleet.totalVehicles}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-5">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-slate-500">{t('workingVehicles')}</div>
-            <div className="mt-1.5 font-mono text-xl font-semibold text-[#16A34A] tabular-nums">
+            <div className="mt-1 font-mono text-lg font-semibold text-[#16A34A] tabular-nums sm:mt-1.5 sm:text-xl">
               {fleet.vehiclesWorkingToday}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-5">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-slate-500">{t('vehiclesNotWorking')}</div>
-            <div className="mt-1.5 font-mono text-xl font-semibold text-slate-700 tabular-nums">
+            <div className="mt-1 font-mono text-lg font-semibold text-slate-700 tabular-nums sm:mt-1.5 sm:text-xl">
               {fleet.vehiclesNotWorking}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-5">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-slate-500">{t('todayWorkEntries')}</div>
-            <div className="mt-1.5 font-mono text-xl font-semibold text-[#059669] tabular-nums">
+            <div className="mt-1 font-mono text-lg font-semibold text-[#059669] tabular-nums sm:mt-1.5 sm:text-xl">
               {todayWorkRecords.length}
             </div>
           </div>
         </section>
 
         {/* Period Summaries & 7-Day Activity */}
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <section className="rounded-xl border border-slate-200 bg-white xl:col-span-7">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-5">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-12">
+          <section className="rounded-2xl border border-slate-200 bg-white xl:col-span-7">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
               <h3 className="text-base font-semibold text-slate-900">{t('summaryTableTitle')}</h3>
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
-                className="min-h-[36px] text-xs font-medium text-[#047857] hover:underline whitespace-nowrap"
+                className="flex min-h-[40px] items-center text-xs font-medium text-[#047857] hover:underline whitespace-nowrap"
               >
                 {t('openFullReports')}
               </button>
@@ -355,7 +363,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           </section>
 
           {/* 7-Day Cashflow Comparison */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 xl:col-span-5">
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 xl:col-span-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-slate-900">{t('chartTitle')}</h3>
               <div className="flex items-center gap-4 text-xs text-slate-500">
@@ -403,7 +411,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         </div>
 
         {/* Today's Operations */}
-        <section className="rounded-xl border border-slate-200 bg-white">
+        <section className="rounded-2xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-5">
             <div className="flex items-center gap-2">
               <ClipboardList className="h-4 w-4 text-[#059669]" />
@@ -501,10 +509,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         </section>
 
         {/* Recent Expenses & Recent Vehicle Activities */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
           {/* Recent Expenses */}
-          <section className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-5">
+          <section className="rounded-2xl border border-slate-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
               <div className="flex items-center gap-2">
                 <Receipt className="h-4 w-4 text-[#DC2626]" />
                 <h3 className="text-base font-semibold text-slate-900">
@@ -548,7 +556,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           </section>
 
           {/* Recent Vehicle Activities */}
-          <section className="rounded-xl border border-slate-200 bg-white">
+          <section className="rounded-2xl border border-slate-200 bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-5">
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-[#059669]" />

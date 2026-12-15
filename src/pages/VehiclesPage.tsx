@@ -1,4 +1,4 @@
-import { Edit3, Eye, Plus, Search, Trash2, Truck, User, X } from 'lucide-react';
+import { ChevronRight, Edit3, Eye, Plus, Search, Trash2, Truck, User, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -265,7 +265,7 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
         <button
           type="button"
           onClick={openAddModal}
-          className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#047857] whitespace-nowrap shrink-0"
+          className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#047857] active:scale-[0.98] sm:min-h-[44px] whitespace-nowrap shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>{t('registerVehicle')}</span>
@@ -273,7 +273,7 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 md:flex-row md:flex-wrap md:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:flex-row md:flex-wrap md:items-center">
         <div className="relative flex-1 md:min-w-[220px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -320,7 +320,7 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
       </div>
 
       {/* Content */}
-      <div className="rounded-xl border border-slate-200 bg-white">
+      <div className="rounded-2xl border border-slate-200 bg-white">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">{t('loading')}</div>
         ) : filteredVehicles.length === 0 ? (
@@ -362,11 +362,11 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
                       openVehiclePage(v);
                     }
                   }}
-                  className="cursor-pointer space-y-3 p-4 transition-colors hover:bg-slate-50/80 active:bg-slate-100/70"
+                  className="cursor-pointer space-y-3 p-4 transition-all hover:bg-slate-50/80 active:bg-slate-100/70"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
+                      <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100 text-slate-400">
                         {isSafePhotoSrc(v.vehicle_photo) ? (
                           <img
                             src={v.vehicle_photo}
@@ -385,9 +385,12 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
                         </div>
                       </div>
                     </div>
-                    <span className={`shrink-0 text-xs font-semibold ${statusColor(v.status)}`}>
-                      {statusLabel(v.status)}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className={`text-xs font-semibold ${statusColor(v.status)}`}>
+                        {statusLabel(v.status)}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-slate-400" />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
@@ -437,14 +440,14 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
                         {formatUSD(v.total_income ?? 0)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           openVehiclePage(v);
                         }}
-                        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-transform hover:bg-slate-50 active:scale-95"
                         aria-label={`${t('view')} ${v.name}`}
                       >
                         <Eye className="h-4 w-4" />
@@ -455,7 +458,7 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
                           e.stopPropagation();
                           openEditModal(v);
                         }}
-                        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-[#047857] hover:bg-slate-50"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-[#047857] transition-transform hover:bg-slate-50 active:scale-95"
                         aria-label={`${t('edit')} ${v.name}`}
                       >
                         <Edit3 className="h-4 w-4" />
@@ -466,7 +469,7 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
                           e.stopPropagation();
                           setDeleteTarget(v);
                         }}
-                        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-red-600 hover:bg-red-50"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-red-600 transition-transform hover:bg-red-50 active:scale-95"
                         aria-label={`${t('delete')} ${v.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -626,7 +629,8 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-w-2xl sm:rounded-xl sm:p-6">
+          <div className="pb-safe animate-sheet-up max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-w-2xl sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <h3 className="text-base font-semibold text-slate-900">
                 {editingVehicle ? t('editVehicle') : t('registerNewVehicle')}
@@ -634,7 +638,7 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                 aria-label={t('close')}
               >
                 <X className="h-4 w-4" />
@@ -826,14 +830,14 @@ export function VehiclesPage({ resetKey = 0 }: { resetKey?: number }) {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 active:scale-[0.98] sm:min-h-[44px]"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[44px] rounded-lg bg-[#059669] px-5 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
+                  className="min-h-[48px] rounded-xl bg-[#059669] px-5 py-2 text-sm font-medium text-white hover:bg-[#047857] active:scale-[0.98] disabled:opacity-60 sm:min-h-[44px]"
                 >
                   {submitting
                     ? t('saving')

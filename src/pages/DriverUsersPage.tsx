@@ -224,7 +224,7 @@ export function DriverUsersPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#047857] whitespace-nowrap shrink-0"
+          className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#047857] active:scale-[0.98] sm:min-h-[44px] whitespace-nowrap shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>{t('addDriverBtn')}</span>
@@ -232,7 +232,7 @@ export function DriverUsersPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -240,7 +240,7 @@ export function DriverUsersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('searchDriversPlaceholder')}
-            className="min-h-[44px] w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -248,7 +248,7 @@ export function DriverUsersPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
           aria-label={t('accountStatusLabel')}
-          className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:text-sm"
+          className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-[#059669] focus:outline-none sm:text-sm"
         >
           <option value="all">{t('allStatuses')}</option>
           <option value="active">{t('accountActive')}</option>
@@ -257,7 +257,7 @@ export function DriverUsersPage() {
       </div>
 
       {/* Drivers List */}
-      <div className="rounded-xl border border-slate-200 bg-white">
+      <div className="rounded-2xl border border-slate-200 bg-white">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">{t('loading')}</div>
         ) : filteredDrivers.length === 0 ? (
@@ -339,11 +339,11 @@ export function DriverUsersPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-1 border-t border-slate-100 pt-2.5">
+                  <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2.5">
                     <button
                       type="button"
                       onClick={() => setViewingDriver(d)}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-transform hover:bg-slate-50 active:scale-95"
                       aria-label={`${t('view')} ${d.full_name}`}
                     >
                       <Eye className="h-4 w-4" />
@@ -351,7 +351,7 @@ export function DriverUsersPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(d)}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-[#047857] hover:bg-slate-50"
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-[#047857] transition-transform hover:bg-slate-50 active:scale-95"
                       aria-label={`${t('edit')} ${d.full_name}`}
                     >
                       <Edit3 className="h-4 w-4" />
@@ -359,7 +359,7 @@ export function DriverUsersPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(d)}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-red-600 hover:bg-red-50"
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-red-600 transition-transform hover:bg-red-50 active:scale-95"
                       aria-label={`${t('delete')} ${d.full_name}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -483,7 +483,8 @@ export function DriverUsersPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-w-xl sm:rounded-xl sm:p-6">
+          <div className="pb-safe animate-sheet-up max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-w-xl sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <h3 className="text-base font-semibold text-slate-900">
                 {editingDriver ? t('editDriverTitle') : t('addDriverTitle')}
@@ -491,7 +492,7 @@ export function DriverUsersPage() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                 aria-label={t('close')}
               >
                 <X className="h-4 w-4" />
@@ -643,14 +644,14 @@ export function DriverUsersPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 active:scale-[0.98] sm:min-h-[44px]"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[44px] rounded-lg bg-[#059669] px-5 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
+                  className="min-h-[48px] rounded-xl bg-[#059669] px-5 py-2 text-sm font-medium text-white hover:bg-[#047857] active:scale-[0.98] disabled:opacity-60 sm:min-h-[44px]"
                 >
                   {submitting
                     ? t('saving')
@@ -671,13 +672,14 @@ export function DriverUsersPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-xl sm:max-w-lg sm:rounded-xl">
+          <div className="pb-safe animate-sheet-up max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <h3 className="text-base font-semibold text-slate-900">{t('driverDetailsTitle')}</h3>
               <button
                 type="button"
                 onClick={() => setViewingDriver(null)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                 aria-label={t('close')}
               >
                 <X className="h-4 w-4" />
@@ -761,7 +763,7 @@ export function DriverUsersPage() {
               <button
                 type="button"
                 onClick={() => setViewingDriver(null)}
-                className="min-h-[44px] w-full rounded-lg bg-[#064E3B] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] sm:w-auto"
+                className="min-h-[48px] w-full rounded-xl bg-[#064E3B] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] active:scale-[0.98] sm:min-h-[44px] sm:w-auto"
               >
                 {t('close')}
               </button>

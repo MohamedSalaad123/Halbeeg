@@ -165,29 +165,29 @@ export function RentalPaymentsPage() {
       </div>
 
       {/* Totals Summary Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
           <div className="text-xs font-medium text-slate-500">{t('totalWorkingDaysRented')}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+          <div className="mt-1.5 font-mono text-lg font-bold text-slate-900 tabular-nums sm:text-2xl">
             {totals.totalWorkingDays}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
           <div className="text-xs font-medium text-slate-500">{t('totalRentalDue')}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#B45309] tabular-nums">
+          <div className="mt-1.5 font-mono text-lg font-bold text-[#B45309] tabular-nums sm:text-2xl">
             {formatUSD(totals.totalRentalDue)}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
           <div className="text-xs font-medium text-slate-500">{t('totalAmountPaid')}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#16A34A] tabular-nums">
+          <div className="mt-1.5 font-mono text-lg font-bold text-[#16A34A] tabular-nums sm:text-2xl">
             {formatUSD(totals.totalAmountPaid)}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
           <div className="text-xs font-medium text-slate-500">{t('outstandingBalance')}</div>
           <div
-            className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${
+            className={`mt-1.5 font-mono text-lg font-bold tabular-nums sm:text-2xl ${
               totals.totalOutstanding > 0 ? 'text-[#DC2626]' : 'text-slate-900'
             }`}
           >
@@ -197,13 +197,13 @@ export function RentalPaymentsPage() {
       </div>
 
       {/* Info Banner */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+      <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
         <span>{t('rentalRuleNote')}</span>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/70 p-1 sm:inline-flex">
+      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-200/70 p-1 sm:inline-flex">
         {[
           { id: 'ledger', label: `${t('tabRentedVehicles')} (${vehicles.length})` },
           { id: 'obligations', label: `${t('tabWorkingDaysLog')} (${obligations.length})` },
@@ -213,7 +213,7 @@ export function RentalPaymentsPage() {
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id as 'ledger' | 'obligations' | 'history')}
-            className={`min-h-[38px] flex-1 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap sm:flex-initial ${
+            className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap sm:flex-initial ${
               activeTab === tab.id
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -226,11 +226,11 @@ export function RentalPaymentsPage() {
 
       {/* Tab Content */}
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
           {t('loading')}
         </div>
       ) : activeTab === 'ledger' ? (
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl border border-slate-200 bg-white">
           {vehicles.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
               <CreditCard className="h-10 w-10 text-slate-300" />
@@ -293,7 +293,7 @@ export function RentalPaymentsPage() {
                       type="button"
                       disabled={v.outstanding_balance <= 0}
                       onClick={() => openPaymentModal(v)}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#047857] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                      className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#059669] px-3 py-2 text-sm font-medium text-white transition-all hover:bg-[#047857] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                     >
                       <DollarSign className="h-4 w-4" />
                       <span>
@@ -370,7 +370,7 @@ export function RentalPaymentsPage() {
           )}
         </div>
       ) : activeTab === 'obligations' ? (
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl border border-slate-200 bg-white">
           {obligations.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">{t('noObligationsYet')}</div>
           ) : (
@@ -428,7 +428,7 @@ export function RentalPaymentsPage() {
           )}
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl border border-slate-200 bg-white">
           {payments.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">{t('noPaymentsYet')}</div>
           ) : (
@@ -453,7 +453,7 @@ export function RentalPaymentsPage() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(p)}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 px-3.5 py-1.5 text-xs font-medium text-red-700 transition-transform hover:bg-red-50 active:scale-95"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>{t('delete')}</span>
@@ -523,7 +523,8 @@ export function RentalPaymentsPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-xl sm:rounded-xl">
+          <div className="pb-safe animate-sheet-up max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
@@ -536,14 +537,14 @@ export function RentalPaymentsPage() {
               <button
                 type="button"
                 onClick={() => setPayModalVehicle(null)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                 aria-label={t('close')}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+            <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
               <span className="text-slate-600">{t('outstandingBalance')}</span>
               <span className="font-mono font-bold text-[#DC2626] tabular-nums">
                 {formatUSD(payModalVehicle.outstanding_balance)}
@@ -551,7 +552,7 @@ export function RentalPaymentsPage() {
             </div>
 
             {modalError && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
                 {modalError}
               </div>
             )}
@@ -567,7 +568,7 @@ export function RentalPaymentsPage() {
                     required
                     value={paymentDate}
                     onChange={(e) => setPaymentDate(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-[#059669] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-base focus:border-[#059669] focus:outline-none sm:text-sm"
                   />
                 </div>
                 <div>
@@ -577,7 +578,7 @@ export function RentalPaymentsPage() {
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
                   >
                     <option value="Cash">{t('methodCash')}</option>
                     <option value="Bank Transfer">{t('methodBank')}</option>
@@ -595,7 +596,7 @@ export function RentalPaymentsPage() {
                   <button
                     type="button"
                     onClick={() => setAmountPaid(String(payModalVehicle.outstanding_balance))}
-                    className="text-xs font-medium text-[#047857] hover:underline"
+                    className="min-h-[36px] text-xs font-medium text-[#047857] hover:underline"
                   >
                     {t('payFullBalance')}
                   </button>
@@ -608,7 +609,7 @@ export function RentalPaymentsPage() {
                   required
                   value={amountPaid}
                   onChange={(e) => setAmountPaid(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-[#059669] focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-base focus:border-[#059669] focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -619,22 +620,22 @@ export function RentalPaymentsPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={t('notesPlaceholder')}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+              <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setPayModalVehicle(null)}
-                  className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 active:scale-[0.98] sm:min-h-[44px]"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[44px] rounded-lg bg-[#059669] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
+                  className="min-h-[48px] rounded-xl bg-[#059669] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] active:scale-[0.98] disabled:opacity-60 sm:min-h-[44px]"
                 >
                   {submitting ? t('processing') : t('confirmPaymentBtn')}
                 </button>

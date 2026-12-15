@@ -12,7 +12,7 @@ export function LanguageSwitcher({ variant = 'light' }: LanguageSwitcherProps) {
 
   return (
     <div
-      className={`inline-flex items-center gap-1 rounded-lg p-1 ${
+      className={`inline-flex items-center gap-0.5 rounded-lg p-1 ${
         isDark
           ? 'border border-white/15 bg-white/10 text-emerald-100'
           : 'border border-slate-200 bg-slate-100 text-slate-700'
@@ -21,7 +21,7 @@ export function LanguageSwitcher({ variant = 'light' }: LanguageSwitcherProps) {
       aria-label="Language switcher"
     >
       <Globe
-        className={`ml-1.5 mr-0.5 h-3.5 w-3.5 shrink-0 ${
+        className={`ml-1 mr-0.5 hidden h-3.5 w-3.5 shrink-0 sm:inline ${
           isDark ? 'text-emerald-200' : 'text-slate-500'
         }`}
         aria-hidden="true"
@@ -29,34 +29,34 @@ export function LanguageSwitcher({ variant = 'light' }: LanguageSwitcherProps) {
       <button
         type="button"
         onClick={() => setLang('so')}
-        className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+        className={`min-h-[34px] rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:px-2.5 ${
           lang === 'so'
-            ? isDark
-              ? 'bg-white text-[#064E3B] shadow-xs'
-              : 'bg-white text-[#064E3B] shadow-xs'
+            ? 'bg-white text-[#064E3B] shadow-xs'
             : isDark
             ? 'text-emerald-100 hover:text-white'
             : 'text-slate-600 hover:text-slate-900'
         }`}
         aria-pressed={lang === 'so'}
+        aria-label="Soomaali"
       >
-        Soomaali
+        <span className="sm:hidden">SO</span>
+        <span className="hidden sm:inline">Soomaali</span>
       </button>
       <button
         type="button"
         onClick={() => setLang('en')}
-        className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+        className={`min-h-[34px] rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:px-2.5 ${
           lang === 'en'
-            ? isDark
-              ? 'bg-white text-[#064E3B] shadow-xs'
-              : 'bg-white text-[#064E3B] shadow-xs'
+            ? 'bg-white text-[#064E3B] shadow-xs'
             : isDark
             ? 'text-emerald-100 hover:text-white'
             : 'text-slate-600 hover:text-slate-900'
         }`}
         aria-pressed={lang === 'en'}
+        aria-label="English"
       >
-        English
+        <span className="sm:hidden">EN</span>
+        <span className="hidden sm:inline">English</span>
       </button>
     </div>
   );
