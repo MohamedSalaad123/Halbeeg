@@ -21,6 +21,9 @@ const userSchema = new Schema(
     passwordHash: { type: String, required: true },
     role: { type: String, required: true, default: 'admin', enum: ['admin', 'driver'] },
     assignedVehicleId: { type: Schema.Types.ObjectId, ref: 'Vehicle', default: null, index: true },
+    photo: { type: String, default: '' },
+    driverIdNumber: { type: String, default: '', trim: true },
+    driverIdPhoto: { type: String, default: '' },
     isActive: { type: Boolean, required: true, default: true },
     tokenVersion: { type: Number, required: true, default: 1 },
   },
@@ -57,6 +60,10 @@ const vehicleSchema = new Schema(
       default: 'Active',
       enum: ['Active', 'Inactive', 'Maintenance'],
     },
+    vehiclePhoto: { type: String, default: '' },
+    driverPhoto: { type: String, default: '' },
+    driverIdNumber: { type: String, default: '', trim: true },
+    driverIdPhoto: { type: String, default: '' },
   },
   { timestamps: true }
 );

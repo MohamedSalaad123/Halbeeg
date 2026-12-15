@@ -92,3 +92,71 @@ export function getTodayIsoDate(): string {
 export function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+
+const MAX_PHOTO_BYTES = 750 * 1024; // 750 KB binary limit after client resize
+
+export function optionalPhotoDataUrl(value: unknown, fieldLabel = 'Photo'): string {
+  if (value === undefined || value === null || value === '') {
+    return '';
+  }
+  if (typeof value !== 'string') {
+    throw new AppError(`${fieldLabel} must be a valid image.`, 400, 'VALIDATION_ERROR');
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+
+  const match = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(trimmed);
+  if (!match) {
+    throw new AppError(
+      `${fieldLabel} must be a JPEG, PNG, or WebP image.`,
+      400,
+      'INVALID_IMAGE_FORMAT'
+    );
+  }
+
+  const format = match[1] === 'jpg' ? 'jpeg' : match[1];
+  const base64Data = match[2];
+  const buffer = Buffer.from(base64Data, 'base64');
+
+  if (buffer.length === 0 || buffer.length > MAX_PHOTO_BYTES) {
+    throw new AppError(
+      `${fieldLabel} exceeds the 750 KB size limit. Please choose a smaller photo.`,
+      400,
+      'IMAGE_TOO_LARGE'
+    );
+  }
+
+  const isJpeg =
+    buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const isPng =
+    buffer.length >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a;
+  const isWebp =
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+
+  const magicValid =
+    (format === 'jpeg' && isJpeg) ||
+    (format === 'png' && isPng) ||
+    (format === 'webp' && isWebp);
+
+  if (!magicValid) {
+    throw new AppError(
+      `${fieldLabel} file contents do not match a valid JPEG, PNG, or WebP image.`,
+      400,
+      'INVALID_IMAGE_CONTENT'
+    );
+  }
+
+  return `data:image/${format};base64,${base64Data}`;
+}
+

@@ -10,6 +10,8 @@ import {
 import { publishNotification } from '../notifications.ts';
 import { AppError, requireAdmin, requireAuth, type AuthenticatedRequest } from '../security.ts';
 import {
+  optionalPhotoDataUrl,
+  optionalString,
   requireEnum,
   requireNonEmptyString,
   requireNonNegativeNumber,
@@ -34,6 +36,10 @@ function serializeVehicle(
     ownership: string;
     dailyRentalAmount: number;
     status: string;
+    vehiclePhoto?: string;
+    driverPhoto?: string;
+    driverIdNumber?: string;
+    driverIdPhoto?: string;
     createdAt: Date;
     updatedAt: Date;
   },
@@ -49,6 +55,10 @@ function serializeVehicle(
     ownership: v.ownership,
     daily_rental_amount: v.dailyRentalAmount,
     status: v.status,
+    vehicle_photo: v.vehiclePhoto || '',
+    driver_photo: v.driverPhoto || '',
+    driver_id_number: v.driverIdNumber || '',
+    driver_id_photo: v.driverIdPhoto || '',
     created_at: v.createdAt.toISOString(),
     updated_at: v.updatedAt.toISOString(),
     total_trips: stats?.totalTrips ?? 0,
@@ -116,6 +126,10 @@ router.post('/', requireAdmin, async (req, res, next) => {
       ownership === 'rented'
         ? requirePositiveNumber(req.body?.daily_rental_amount, 'Daily rental amount')
         : 0;
+    const vehiclePhoto = optionalPhotoDataUrl(req.body?.vehicle_photo, 'Vehicle photo');
+    const driverPhoto = optionalPhotoDataUrl(req.body?.driver_photo, 'Driver photo');
+    const driverIdNumber = optionalString(req.body?.driver_id_number, 60);
+    const driverIdPhoto = optionalPhotoDataUrl(req.body?.driver_id_photo, 'Driver ID photo');
 
     const existingPlate = await VehicleModel.findOne({ plateNumber }).select('_id').lean();
     if (existingPlate) {
@@ -135,6 +149,10 @@ router.post('/', requireAdmin, async (req, res, next) => {
       ownership,
       dailyRentalAmount,
       status,
+      vehiclePhoto,
+      driverPhoto,
+      driverIdNumber,
+      driverIdPhoto,
     });
 
     if (created.status === 'Maintenance') {
@@ -194,6 +212,18 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
     existing.ownership = ownership;
     existing.dailyRentalAmount = dailyRentalAmount;
     existing.status = status;
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'vehicle_photo')) {
+      existing.vehiclePhoto = optionalPhotoDataUrl(req.body.vehicle_photo, 'Vehicle photo');
+    }
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'driver_photo')) {
+      existing.driverPhoto = optionalPhotoDataUrl(req.body.driver_photo, 'Driver photo');
+    }
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'driver_id_number')) {
+      existing.driverIdNumber = optionalString(req.body.driver_id_number, 60);
+    }
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'driver_id_photo')) {
+      existing.driverIdPhoto = optionalPhotoDataUrl(req.body.driver_id_photo, 'Driver ID photo');
+    }
     await existing.save();
 
     if (previousStatus !== 'Maintenance' && existing.status === 'Maintenance') {

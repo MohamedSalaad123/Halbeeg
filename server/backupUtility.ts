@@ -180,6 +180,10 @@ export function verifyAndPrepareRestoreDocs(rawJsonText: string) {
       ownership: r.ownership === 'rented' ? 'rented' : 'company',
       dailyRentalAmount: Number(r.dailyRentalAmount ?? 0),
       status: r.status === 'Inactive' || r.status === 'Maintenance' ? r.status : 'Active',
+      vehiclePhoto: typeof r.vehiclePhoto === 'string' ? r.vehiclePhoto : '',
+      driverPhoto: typeof r.driverPhoto === 'string' ? r.driverPhoto : '',
+      driverIdNumber: typeof r.driverIdNumber === 'string' ? r.driverIdNumber : '',
+      driverIdPhoto: typeof r.driverIdPhoto === 'string' ? r.driverIdPhoto : '',
       ...(createdAt ? { createdAt } : {}),
       ...(updatedAt ? { updatedAt } : {}),
     };

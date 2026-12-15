@@ -1,17 +1,22 @@
-import { Edit3, Eye, EyeOff, Plus, Search, Trash2, Users, X } from 'lucide-react';
+import { Edit3, Eye, EyeOff, Plus, Search, Trash2, User, Users, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { PhotoUploadField } from '../components/PhotoUploadField';
 import type { FeedbackMessage } from '../components/ToastBanner';
 import { ToastBanner } from '../components/ToastBanner';
 import { useLanguage } from '../i18n';
 import { apiFetch, checkPasswordRules } from '../lib/api';
+import { isSafePhotoSrc } from '../lib/imageUpload';
 import type { DriverUser, Vehicle } from '../types';
 
 interface DriverFormState {
   full_name: string;
   username: string;
   phone: string;
+  driver_id_number: string;
+  driver_id_photo: string;
+  photo: string;
   assigned_vehicle_id: string;
   password: string;
   is_active: boolean;
@@ -21,6 +26,9 @@ const EMPTY_FORM: DriverFormState = {
   full_name: '',
   username: '',
   phone: '',
+  driver_id_number: '',
+  driver_id_photo: '',
+  photo: '',
   assigned_vehicle_id: 'none',
   password: '',
   is_active: true,
@@ -38,6 +46,7 @@ export function DriverUsersPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingDriver, setEditingDriver] = useState<DriverUser | null>(null);
+  const [viewingDriver, setViewingDriver] = useState<DriverUser | null>(null);
   const [form, setForm] = useState<DriverFormState>(EMPTY_FORM);
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -79,6 +88,7 @@ export function DriverUsersPage() {
         d.full_name.toLowerCase().includes(q) ||
         d.username.toLowerCase().includes(q) ||
         d.phone.toLowerCase().includes(q) ||
+        (d.driver_id_number?.toLowerCase().includes(q) ?? false) ||
         (d.assigned_vehicle_name?.toLowerCase().includes(q) ?? false) ||
         (d.assigned_vehicle_plate?.toLowerCase().includes(q) ?? false)
       );
@@ -99,6 +109,9 @@ export function DriverUsersPage() {
       full_name: driver.full_name,
       username: driver.username,
       phone: driver.phone || '',
+      driver_id_number: driver.driver_id_number || '',
+      driver_id_photo: driver.driver_id_photo || '',
+      photo: driver.photo || '',
       assigned_vehicle_id: driver.assigned_vehicle_id || 'none',
       password: '',
       is_active: driver.is_active,
@@ -143,6 +156,9 @@ export function DriverUsersPage() {
           body: JSON.stringify({
             full_name: form.full_name.trim(),
             phone: form.phone.trim(),
+            driver_id_number: form.driver_id_number.trim(),
+            driver_id_photo: form.driver_id_photo,
+            photo: form.photo,
             assigned_vehicle_id: form.assigned_vehicle_id === 'none' ? null : form.assigned_vehicle_id,
             is_active: form.is_active,
             ...(form.password ? { password: form.password } : {}),
@@ -156,6 +172,9 @@ export function DriverUsersPage() {
             username: form.username.trim(),
             full_name: form.full_name.trim(),
             phone: form.phone.trim(),
+            driver_id_number: form.driver_id_number.trim(),
+            driver_id_photo: form.driver_id_photo,
+            photo: form.photo,
             assigned_vehicle_id: form.assigned_vehicle_id === 'none' ? null : form.assigned_vehicle_id,
             password: form.password,
             is_active: form.is_active,
@@ -267,11 +286,30 @@ export function DriverUsersPage() {
               {filteredDrivers.map((d) => (
                 <div key={d.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-semibold text-slate-900">{d.full_name}</div>
-                      <div className="mt-0.5 font-mono text-xs text-slate-500">
-                        @{d.username}
-                        {d.phone ? ` · ${d.phone}` : ''}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-slate-400">
+                        {isSafePhotoSrc(d.photo) ? (
+                          <img
+                            src={d.photo}
+                            alt={d.full_name}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <User className="h-5 w-5" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-slate-900">{d.full_name}</div>
+                        <div className="mt-0.5 truncate font-mono text-xs text-slate-500">
+                          @{d.username}
+                          {d.phone ? ` · ${d.phone}` : ''}
+                        </div>
+                        {d.driver_id_number && (
+                          <div className="truncate font-mono text-[11px] text-slate-500">
+                            ID: {d.driver_id_number}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <span
@@ -304,6 +342,14 @@ export function DriverUsersPage() {
                   <div className="flex items-center justify-end gap-1 border-t border-slate-100 pt-2.5">
                     <button
                       type="button"
+                      onClick={() => setViewingDriver(d)}
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                      aria-label={`${t('view')} ${d.full_name}`}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => openEditModal(d)}
                       className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 text-[#047857] hover:bg-slate-50"
                       aria-label={`${t('edit')} ${d.full_name}`}
@@ -330,6 +376,7 @@ export function DriverUsersPage() {
                   <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                     <th className="px-5 py-3">{t('driverCol')}</th>
                     <th className="px-4 py-3">{t('usernameLabel')}</th>
+                    <th className="px-4 py-3">{t('driverIdCol')}</th>
                     <th className="px-4 py-3">{t('driverPhoneInputLabel')}</th>
                     <th className="px-4 py-3">{t('assignedVehicleLabel')}</th>
                     <th className="px-4 py-3">{t('submittedRecordsCol')}</th>
@@ -340,8 +387,27 @@ export function DriverUsersPage() {
                 <tbody className="divide-y divide-slate-100">
                   {filteredDrivers.map((d) => (
                     <tr key={d.id} className="hover:bg-slate-50/70">
-                      <td className="px-5 py-3.5 font-medium text-slate-900">{d.full_name}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-slate-400">
+                            {isSafePhotoSrc(d.photo) ? (
+                              <img
+                                src={d.photo}
+                                alt={d.full_name}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <User className="h-4 w-4" />
+                            )}
+                          </div>
+                          <span className="font-medium text-slate-900">{d.full_name}</span>
+                        </div>
+                      </td>
                       <td className="px-4 py-3.5 font-mono text-xs text-slate-700">@{d.username}</td>
+                      <td className="px-4 py-3.5 font-mono text-xs text-slate-700">
+                        {d.driver_id_number || '—'}
+                      </td>
                       <td className="px-4 py-3.5 font-mono text-xs text-slate-600">
                         {d.phone || '—'}
                       </td>
@@ -372,6 +438,15 @@ export function DriverUsersPage() {
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setViewingDriver(d)}
+                            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                            title={t('view')}
+                            aria-label={`${t('view')} ${d.full_name}`}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEditModal(d)}
@@ -408,7 +483,7 @@ export function DriverUsersPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-w-lg sm:rounded-xl sm:p-6">
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-w-xl sm:rounded-xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <h3 className="text-base font-semibold text-slate-900">
                 {editingDriver ? t('editDriverTitle') : t('addDriverTitle')}
@@ -430,18 +505,48 @@ export function DriverUsersPage() {
             )}
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-700">
-                  {t('driverFullNameLabel')}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={form.full_name}
-                  onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
-                  placeholder={t('driverFullNamePlaceholder')}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <PhotoUploadField
+                  label={t('driverPhotoLabel')}
+                  value={form.photo}
+                  onChange={(next) => setForm((f) => ({ ...f, photo: next }))}
+                  variant="driver"
                 />
+                <PhotoUploadField
+                  label={t('driverIdPhotoLabel')}
+                  value={form.driver_id_photo}
+                  onChange={(next) => setForm((f) => ({ ...f, driver_id_photo: next }))}
+                  variant="id"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700">
+                    {t('driverFullNameLabel')}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.full_name}
+                    onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
+                    placeholder={t('driverFullNamePlaceholder')}
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700">
+                    {t('driverIdNumberLabel')}
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={form.driver_id_number}
+                    onChange={(e) => setForm((f) => ({ ...f, driver_id_number: e.target.value }))}
+                    placeholder={t('driverIdNumberPlaceholder')}
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -555,6 +660,112 @@ export function DriverUsersPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* View Driver Details Modal */}
+      {viewingDriver && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-xl sm:max-w-lg sm:rounded-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+              <h3 className="text-base font-semibold text-slate-900">{t('driverDetailsTitle')}</h3>
+              <button
+                type="button"
+                onClick={() => setViewingDriver(null)}
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label={t('close')}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-slate-300">
+                {isSafePhotoSrc(viewingDriver.photo) ? (
+                  <img
+                    src={viewingDriver.photo}
+                    alt={viewingDriver.full_name}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <User className="h-6 w-6" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold text-slate-900">
+                  {viewingDriver.full_name}
+                </div>
+                <div className="truncate font-mono text-xs text-slate-500">
+                  @{viewingDriver.username}
+                </div>
+                {viewingDriver.driver_id_number && (
+                  <div className="truncate font-mono text-xs text-slate-600">
+                    ID: {viewingDriver.driver_id_number}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {isSafePhotoSrc(viewingDriver.driver_id_photo) && (
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700">
+                  <span>{t('driverIdPhotoLabel')}</span>
+                  {viewingDriver.driver_id_number && (
+                    <span className="font-mono text-slate-500">
+                      {viewingDriver.driver_id_number}
+                    </span>
+                  )}
+                </div>
+                <img
+                  src={viewingDriver.driver_id_photo}
+                  alt={t('driverIdPhotoLabel')}
+                  referrerPolicy="no-referrer"
+                  className="mt-2 max-h-56 w-full rounded-lg border border-slate-200 bg-white object-contain"
+                />
+              </div>
+            )}
+
+            <dl className="mt-4 divide-y divide-slate-100 text-sm">
+              {[
+                [t('driverIdCol'), viewingDriver.driver_id_number || '—'],
+                [t('driverPhoneInputLabel'), viewingDriver.phone || '—'],
+                [
+                  t('assignedVehicleLabel'),
+                  viewingDriver.assigned_vehicle_name
+                    ? `${viewingDriver.assigned_vehicle_name} (${viewingDriver.assigned_vehicle_plate})`
+                    : t('allVehicles'),
+                ],
+                [
+                  t('submittedRecordsCol'),
+                  `${viewingDriver.work_count} ${t('driverWorkCountShort')} · ${viewingDriver.expense_count} ${t('driverExpenseCountShort')}`,
+                ],
+                [
+                  t('statusCol'),
+                  viewingDriver.is_active ? t('statusActive') : t('statusInactive'),
+                ],
+              ].map(([label, val]) => (
+                <div key={label} className="flex items-center justify-between gap-4 py-2.5">
+                  <dt className="text-slate-500">{label}</dt>
+                  <dd className="text-right font-medium text-slate-900 tabular-nums">{val}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setViewingDriver(null)}
+                className="min-h-[44px] w-full rounded-lg bg-[#064E3B] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] sm:w-auto"
+              >
+                {t('close')}
+              </button>
+            </div>
           </div>
         </div>
       )}

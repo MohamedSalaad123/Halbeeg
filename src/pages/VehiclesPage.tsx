@@ -1,11 +1,13 @@
-import { Edit3, Eye, Plus, Search, Trash2, Truck, X } from 'lucide-react';
+import { Edit3, Eye, Plus, Search, Trash2, Truck, User, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { PhotoUploadField } from '../components/PhotoUploadField';
 import type { FeedbackMessage } from '../components/ToastBanner';
 import { ToastBanner } from '../components/ToastBanner';
 import { useLanguage } from '../i18n';
 import { apiFetch, formatUSD } from '../lib/api';
+import { isSafePhotoSrc } from '../lib/imageUpload';
 import type { Vehicle, VehicleOwnership, VehicleStatus } from '../types';
 
 const VEHICLE_TYPE_OPTIONS = [
@@ -25,9 +27,13 @@ interface VehicleFormState {
   vehicle_type: string;
   driver_name: string;
   driver_phone: string;
+  driver_id_number: string;
   ownership: VehicleOwnership;
   daily_rental_amount: string;
   status: VehicleStatus;
+  vehicle_photo: string;
+  driver_photo: string;
+  driver_id_photo: string;
 }
 
 const EMPTY_FORM: VehicleFormState = {
@@ -36,9 +42,13 @@ const EMPTY_FORM: VehicleFormState = {
   vehicle_type: 'Dump Truck',
   driver_name: '',
   driver_phone: '',
+  driver_id_number: '',
   ownership: 'company',
   daily_rental_amount: '',
   status: 'Active',
+  vehicle_photo: '',
+  driver_photo: '',
+  driver_id_photo: '',
 };
 
 export function VehiclesPage() {
@@ -95,6 +105,7 @@ export function VehiclesPage() {
         v.name.toLowerCase().includes(q) ||
         v.plate_number.toLowerCase().includes(q) ||
         v.driver_name.toLowerCase().includes(q) ||
+        (v.driver_id_number?.toLowerCase().includes(q) ?? false) ||
         v.vehicle_type.toLowerCase().includes(q)
       );
     });
@@ -115,9 +126,13 @@ export function VehiclesPage() {
       vehicle_type: v.vehicle_type,
       driver_name: v.driver_name,
       driver_phone: v.driver_phone,
+      driver_id_number: v.driver_id_number || '',
       ownership: v.ownership,
       daily_rental_amount: v.ownership === 'rented' ? String(v.daily_rental_amount) : '',
       status: v.status,
+      vehicle_photo: v.vehicle_photo || '',
+      driver_photo: v.driver_photo || '',
+      driver_id_photo: v.driver_id_photo || '',
     });
     setFormError(null);
     setModalOpen(true);
@@ -151,9 +166,13 @@ export function VehiclesPage() {
         vehicle_type: form.vehicle_type.trim(),
         driver_name: form.driver_name.trim(),
         driver_phone: form.driver_phone.trim(),
+        driver_id_number: form.driver_id_number.trim(),
         ownership: form.ownership,
         daily_rental_amount: rentalAmount,
         status: form.status,
+        vehicle_photo: form.vehicle_photo,
+        driver_photo: form.driver_photo,
+        driver_id_photo: form.driver_id_photo,
       };
 
       if (editingVehicle) {
@@ -302,13 +321,27 @@ export function VehiclesPage() {
               {filteredVehicles.map((v) => (
                 <div key={v.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-semibold text-slate-900">{v.name}</div>
-                      <div className="mt-0.5 font-mono text-xs text-slate-500">
-                        {v.plate_number} · {translateVehicleType(v.vehicle_type)}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
+                        {isSafePhotoSrc(v.vehicle_photo) ? (
+                          <img
+                            src={v.vehicle_photo}
+                            alt={v.name}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Truck className="h-5 w-5" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-slate-900">{v.name}</div>
+                        <div className="mt-0.5 truncate font-mono text-xs text-slate-500">
+                          {v.plate_number} · {translateVehicleType(v.vehicle_type)}
+                        </div>
                       </div>
                     </div>
-                    <span className={`text-xs font-semibold ${statusColor(v.status)}`}>
+                    <span className={`shrink-0 text-xs font-semibold ${statusColor(v.status)}`}>
                       {statusLabel(v.status)}
                     </span>
                   </div>
@@ -316,8 +349,29 @@ export function VehiclesPage() {
                   <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
                     <div>
                       <div className="text-slate-400">{t('driverCol')}</div>
-                      <div className="font-medium text-slate-800">{v.driver_name}</div>
-                      <div className="font-mono text-slate-500">{v.driver_phone}</div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-slate-400">
+                          {isSafePhotoSrc(v.driver_photo) ? (
+                            <img
+                              src={v.driver_photo}
+                              alt={v.driver_name}
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <User className="h-3.5 w-3.5" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-slate-800">{v.driver_name}</div>
+                          <div className="truncate font-mono text-slate-500">{v.driver_phone}</div>
+                          {v.driver_id_number && (
+                            <div className="truncate font-mono text-[11px] text-slate-500">
+                              ID: {v.driver_id_number}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                     <div>
                       <div className="text-slate-400">{t('ownershipCol')}</div>
@@ -389,17 +443,54 @@ export function VehiclesPage() {
                   {filteredVehicles.map((v) => (
                     <tr key={v.id} className="hover:bg-slate-50/70">
                       <td className="px-5 py-3.5">
-                        <div className="font-medium text-slate-900">{v.name}</div>
-                        <div className="text-xs text-slate-500">
-                          {translateVehicleType(v.vehicle_type)}
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
+                            {isSafePhotoSrc(v.vehicle_photo) ? (
+                              <img
+                                src={v.vehicle_photo}
+                                alt={v.name}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <Truck className="h-4 w-4" />
+                            )}
+                          </div>
+                          <div>
+                            <div className="font-medium text-slate-900">{v.name}</div>
+                            <div className="text-xs text-slate-500">
+                              {translateVehicleType(v.vehicle_type)}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="px-4 py-3.5 font-mono text-xs font-semibold text-slate-800">
                         {v.plate_number}
                       </td>
                       <td className="px-4 py-3.5">
-                        <div className="text-slate-800">{v.driver_name}</div>
-                        <div className="font-mono text-xs text-slate-500">{v.driver_phone}</div>
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-slate-400">
+                            {isSafePhotoSrc(v.driver_photo) ? (
+                              <img
+                                src={v.driver_photo}
+                                alt={v.driver_name}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <User className="h-4 w-4" />
+                            )}
+                          </div>
+                          <div>
+                            <div className="text-slate-800">{v.driver_name}</div>
+                            <div className="font-mono text-xs text-slate-500">{v.driver_phone}</div>
+                            {v.driver_id_number && (
+                              <div className="font-mono text-[11px] text-slate-500">
+                                ID: {v.driver_id_number}
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-3.5 text-slate-700">{ownershipLabel(v.ownership)}</td>
                       <td className="px-4 py-3.5 text-right font-mono text-slate-800 tabular-nums">
@@ -460,7 +551,7 @@ export function VehiclesPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-w-lg sm:rounded-xl sm:p-6">
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-w-2xl sm:rounded-xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <h3 className="text-base font-semibold text-slate-900">
                 {editingVehicle ? t('editVehicle') : t('registerNewVehicle')}
@@ -482,6 +573,29 @@ export function VehiclesPage() {
             )}
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <PhotoUploadField
+                  label={t('vehiclePhotoLabel')}
+                  value={form.vehicle_photo}
+                  onChange={(next) => setForm((f) => ({ ...f, vehicle_photo: next }))}
+                  variant="vehicle"
+                />
+                <PhotoUploadField
+                  label={t('driverPhotoLabel')}
+                  value={form.driver_photo}
+                  onChange={(next) => setForm((f) => ({ ...f, driver_photo: next }))}
+                  variant="driver"
+                />
+                <div className="sm:col-span-2">
+                  <PhotoUploadField
+                    label={t('driverIdPhotoLabel')}
+                    value={form.driver_id_photo}
+                    onChange={(next) => setForm((f) => ({ ...f, driver_id_photo: next }))}
+                    variant="id"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium text-slate-700">
@@ -577,6 +691,20 @@ export function VehiclesPage() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-medium text-slate-700">
+                  {t('driverIdNumberLabel')}
+                </label>
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={form.driver_id_number}
+                  onChange={(e) => setForm((f) => ({ ...f, driver_id_number: e.target.value }))}
+                  placeholder={t('driverIdNumberPlaceholder')}
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+                />
+              </div>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium text-slate-700">
@@ -651,7 +779,7 @@ export function VehiclesPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full rounded-t-2xl border border-slate-200 bg-white p-6 shadow-xl sm:max-w-md sm:rounded-xl">
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-xl sm:max-w-lg sm:rounded-xl">
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">{viewingVehicle.name}</h3>
@@ -667,11 +795,77 @@ export function VehiclesPage() {
               </button>
             </div>
 
+            {(isSafePhotoSrc(viewingVehicle.vehicle_photo) ||
+              isSafePhotoSrc(viewingVehicle.driver_photo)) && (
+              <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-300">
+                  {isSafePhotoSrc(viewingVehicle.vehicle_photo) ? (
+                    <img
+                      src={viewingVehicle.vehicle_photo}
+                      alt={viewingVehicle.name}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <Truck className="h-7 w-7" />
+                  )}
+                </div>
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-slate-300">
+                    {isSafePhotoSrc(viewingVehicle.driver_photo) ? (
+                      <img
+                        src={viewingVehicle.driver_photo}
+                        alt={viewingVehicle.driver_name}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <User className="h-5 w-5" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-slate-500">{t('driverCol')}</div>
+                    <div className="truncate text-sm font-semibold text-slate-900">
+                      {viewingVehicle.driver_name}
+                    </div>
+                    <div className="truncate font-mono text-xs text-slate-500">
+                      {viewingVehicle.driver_phone}
+                    </div>
+                    {viewingVehicle.driver_id_number && (
+                      <div className="truncate font-mono text-xs text-slate-600">
+                        ID: {viewingVehicle.driver_id_number}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {isSafePhotoSrc(viewingVehicle.driver_id_photo) && (
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700">
+                  <span>{t('driverIdPhotoLabel')}</span>
+                  {viewingVehicle.driver_id_number && (
+                    <span className="font-mono text-slate-500">
+                      {viewingVehicle.driver_id_number}
+                    </span>
+                  )}
+                </div>
+                <img
+                  src={viewingVehicle.driver_id_photo}
+                  alt={t('driverIdPhotoLabel')}
+                  referrerPolicy="no-referrer"
+                  className="mt-2 max-h-48 w-full rounded-lg border border-slate-200 bg-white object-contain"
+                />
+              </div>
+            )}
+
             <dl className="mt-4 divide-y divide-slate-100 text-sm">
               {[
                 [t('vehicleTypeLabel').replace(' *', ''), translateVehicleType(viewingVehicle.vehicle_type)],
                 [t('driverCol'), viewingVehicle.driver_name],
                 [t('driverPhoneLabel').replace(' *', ''), viewingVehicle.driver_phone],
+                [t('driverIdCol'), viewingVehicle.driver_id_number || '—'],
                 [t('ownershipCol'), ownershipLabel(viewingVehicle.ownership)],
                 [
                   t('dailyRentalCol'),

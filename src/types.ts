@@ -39,6 +39,7 @@ export interface AuthUser {
   id: string;
   username: string;
   fullName: string;
+  photo?: string;
   role: UserRole;
   assignedVehicleId?: string | null;
   assignedVehicleName?: string | null;
@@ -50,6 +51,9 @@ export interface DriverUser {
   username: string;
   full_name: string;
   phone: string;
+  driver_id_number?: string;
+  driver_id_photo?: string;
+  photo?: string;
   role: 'driver';
   assigned_vehicle_id: string | null;
   assigned_vehicle_name: string | null;
@@ -80,6 +84,10 @@ export interface Vehicle {
   ownership: VehicleOwnership;
   daily_rental_amount: number;
   status: VehicleStatus;
+  vehicle_photo?: string;
+  driver_photo?: string;
+  driver_id_number?: string;
+  driver_id_photo?: string;
   created_at: string;
   updated_at: string;
   total_trips?: number;

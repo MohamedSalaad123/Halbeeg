@@ -22,6 +22,7 @@ export interface AuthenticatedUser {
   id: string;
   username: string;
   fullName: string;
+  photo: string;
   role: UserRole;
   assignedVehicleId: string | null;
   assignedVehicleName: string | null;
@@ -125,6 +126,7 @@ export function formatAuthenticatedUser(user: {
   _id: { toString(): string };
   username: string;
   fullName: string;
+  photo?: string;
   role: string;
   assignedVehicleId?: PopulatedAssignedVehicle | { toString(): string } | null;
   tokenVersion?: number;
@@ -140,6 +142,7 @@ export function formatAuthenticatedUser(user: {
     id: user._id.toString(),
     username: user.username,
     fullName: user.fullName,
+    photo: user.photo || '',
     role: user.role === 'driver' ? 'driver' : 'admin',
     assignedVehicleId: veh
       ? veh._id.toString()
@@ -158,7 +161,7 @@ export async function verifyTokenAndLoadUser(token: string): Promise<Authenticat
     if (!decoded?.sub) return null;
 
     const user = await UserModel.findById(decoded.sub)
-      .select('username fullName role assignedVehicleId isActive tokenVersion')
+      .select('username fullName photo role assignedVehicleId isActive tokenVersion')
       .populate('assignedVehicleId', 'name plateNumber')
       .lean();
 

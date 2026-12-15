@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useLanguage } from '../i18n';
 import type { AuthUser, NavSection } from '../types';
+import { isSafePhotoSrc } from '../lib/imageUpload';
 import { BrandLogo } from './BrandLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NotificationCenter } from './NotificationCenter';
@@ -118,11 +119,21 @@ export function SidebarLayout({
       </nav>
 
       <div className="border-t border-white/10 p-3">
-        <div className="mb-2 px-3 py-2">
-          <div className="text-xs text-emerald-200/80">
-            {t('signedInAs')} · {isDriver ? t('roleDriver') : t('roleAdmin')}
+        <div className="mb-2 flex items-center gap-2.5 px-3 py-2">
+          {isSafePhotoSrc(user.photo) && (
+            <img
+              src={user.photo}
+              alt={user.fullName}
+              referrerPolicy="no-referrer"
+              className="h-9 w-9 shrink-0 rounded-full border border-white/20 object-cover"
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="text-xs text-emerald-200/80">
+              {t('signedInAs')} · {isDriver ? t('roleDriver') : t('roleAdmin')}
+            </div>
+            <div className="truncate text-sm font-medium text-white">{user.fullName}</div>
           </div>
-          <div className="truncate text-sm font-medium text-white">{user.fullName}</div>
         </div>
         <button
           type="button"

@@ -7,7 +7,12 @@ import {
   requireAuth,
   validatePasswordStrength,
 } from '../security.ts';
-import { optionalString, requireNonEmptyString, requireObjectId } from '../validation.ts';
+import {
+  optionalPhotoDataUrl,
+  optionalString,
+  requireNonEmptyString,
+  requireObjectId,
+} from '../validation.ts';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -24,6 +29,9 @@ function serializeDriver(
     username: string;
     fullName: string;
     phone?: string;
+    photo?: string;
+    driverIdNumber?: string;
+    driverIdPhoto?: string;
     role: string;
     assignedVehicleId?: PopulatedVehicle | { toString(): string } | null;
     isActive?: boolean;
@@ -44,6 +52,9 @@ function serializeDriver(
     username: u.username,
     full_name: u.fullName,
     phone: u.phone || '',
+    photo: u.photo || '',
+    driver_id_number: u.driverIdNumber || '',
+    driver_id_photo: u.driverIdPhoto || '',
     role: 'driver' as const,
     assigned_vehicle_id: veh
       ? veh._id.toString()
@@ -64,7 +75,9 @@ router.get('/', async (_req, res, next) => {
   try {
     const [drivers, workCounts, expenseCounts] = await Promise.all([
       UserModel.find({ role: 'driver' })
-        .select('username fullName phone role assignedVehicleId isActive createdAt updatedAt')
+        .select(
+          'username fullName phone photo driverIdNumber driverIdPhoto role assignedVehicleId isActive createdAt updatedAt'
+        )
         .populate('assignedVehicleId', 'name plateNumber')
         .sort({ createdAt: -1 })
         .lean(),
@@ -108,6 +121,9 @@ router.post('/', async (req, res, next) => {
 
     const fullName = requireNonEmptyString(req.body?.full_name, 'Full Name', 100);
     const phone = optionalString(req.body?.phone, 40);
+    const photo = optionalPhotoDataUrl(req.body?.photo, 'Driver photo');
+    const driverIdNumber = optionalString(req.body?.driver_id_number, 60);
+    const driverIdPhoto = optionalPhotoDataUrl(req.body?.driver_id_photo, 'Driver ID photo');
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const isActive = req.body?.is_active !== false;
 
@@ -143,6 +159,9 @@ router.post('/', async (req, res, next) => {
       usernameLower: username.toLowerCase(),
       fullName,
       phone,
+      photo,
+      driverIdNumber,
+      driverIdPhoto,
       passwordHash,
       role: 'driver',
       assignedVehicleId,
@@ -197,6 +216,15 @@ router.put('/:id', async (req, res, next) => {
 
     existing.fullName = fullName;
     existing.phone = phone;
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'photo')) {
+      existing.photo = optionalPhotoDataUrl(req.body.photo, 'Driver photo');
+    }
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'driver_id_number')) {
+      existing.driverIdNumber = optionalString(req.body.driver_id_number, 60);
+    }
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'driver_id_photo')) {
+      existing.driverIdPhoto = optionalPhotoDataUrl(req.body.driver_id_photo, 'Driver ID photo');
+    }
     existing.assignedVehicleId = assignedVehicleId;
     existing.isActive = isActive;
     await existing.save();
