@@ -10,8 +10,10 @@ import {
 import {
   optionalPhotoDataUrl,
   optionalString,
+  optionalValidEmail,
   requireNonEmptyString,
   requireObjectId,
+  requireValidEmail,
 } from '../validation.ts';
 
 const router = Router();
@@ -27,6 +29,7 @@ function serializeDriver(
   u: {
     _id: { toString(): string };
     username: string;
+    email?: string;
     fullName: string;
     phone?: string;
     photo?: string;
@@ -50,6 +53,7 @@ function serializeDriver(
   return {
     id: u._id.toString(),
     username: u.username,
+    email: u.email || '',
     full_name: u.fullName,
     phone: u.phone || '',
     photo: u.photo || '',
@@ -76,7 +80,7 @@ router.get('/', async (_req, res, next) => {
     const [drivers, workCounts, expenseCounts] = await Promise.all([
       UserModel.find({ role: 'driver' })
         .select(
-          'username fullName phone photo driverIdNumber driverIdPhoto role assignedVehicleId isActive createdAt updatedAt'
+          'username email fullName phone photo driverIdNumber driverIdPhoto role assignedVehicleId isActive createdAt updatedAt'
         )
         .populate('assignedVehicleId', 'name plateNumber')
         .sort({ createdAt: -1 })
@@ -119,6 +123,8 @@ router.post('/', async (req, res, next) => {
       );
     }
 
+    const email = requireValidEmail(req.body?.email, 'Gmail');
+    const emailLower = email.toLowerCase();
     const fullName = requireNonEmptyString(req.body?.full_name, 'Full Name', 100);
     const phone = optionalString(req.body?.phone, 40);
     const photo = optionalPhotoDataUrl(req.body?.photo, 'Driver photo');
@@ -142,9 +148,10 @@ router.post('/', async (req, res, next) => {
       }
     }
 
-    const existing = await UserModel.findOne({ usernameLower: username.toLowerCase() })
-      .select('_id')
-      .lean();
+    const [existing, existingEmail] = await Promise.all([
+      UserModel.findOne({ usernameLower: username.toLowerCase() }).select('_id').lean(),
+      UserModel.findOne({ emailLower }).select('_id').lean(),
+    ]);
     if (existing) {
       throw new AppError(
         `Username "${username}" is already taken.`,
@@ -152,11 +159,20 @@ router.post('/', async (req, res, next) => {
         'DUPLICATE_USERNAME'
       );
     }
+    if (existingEmail) {
+      throw new AppError(
+        `Gmail "${email}" is already registered to another account.`,
+        409,
+        'DUPLICATE_EMAIL'
+      );
+    }
 
     const passwordHash = await hashPassword(password);
     const created = await UserModel.create({
       username,
       usernameLower: username.toLowerCase(),
+      email,
+      emailLower,
       fullName,
       phone,
       photo,
@@ -189,8 +205,27 @@ router.put('/:id', async (req, res, next) => {
 
     const fullName = requireNonEmptyString(req.body?.full_name, 'Full Name', 100);
     const phone = optionalString(req.body?.phone, 40);
+    const hasEmailField = req.body && Object.prototype.hasOwnProperty.call(req.body, 'email');
+    const email = hasEmailField ? optionalValidEmail(req.body.email, 'Gmail') : existing.email || '';
+    const emailLower = email.toLowerCase();
     const isActive = req.body?.is_active !== false;
     const newPassword = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (emailLower) {
+      const dupEmail = await UserModel.findOne({
+        emailLower,
+        _id: { $ne: id },
+      })
+        .select('_id')
+        .lean();
+      if (dupEmail) {
+        throw new AppError(
+          `Gmail "${email}" is already registered to another account.`,
+          409,
+          'DUPLICATE_EMAIL'
+        );
+      }
+    }
 
     const rawVehicleId = req.body?.assigned_vehicle_id;
     let assignedVehicleId: ReturnType<typeof requireObjectId> | null = null;
@@ -216,6 +251,10 @@ router.put('/:id', async (req, res, next) => {
 
     existing.fullName = fullName;
     existing.phone = phone;
+    if (hasEmailField) {
+      existing.email = email;
+      existing.emailLower = emailLower;
+    }
     if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'photo')) {
       existing.photo = optionalPhotoDataUrl(req.body.photo, 'Driver photo');
     }

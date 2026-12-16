@@ -20,6 +20,7 @@ export type UserRole = 'admin' | 'driver';
 export interface AuthenticatedUser {
   id: string;
   username: string;
+  email: string;
   fullName: string;
   photo: string;
   role: UserRole;
@@ -86,6 +87,22 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   return bcrypt.compare(password, hash);
 }
 
+export function hashResetCode(userId: string, code: string): string {
+  return crypto
+    .createHmac('sha256', getJwtSecret())
+    .update(`${userId}:${code.trim()}`)
+    .digest('hex');
+}
+
+export function verifyResetCodeHash(userId: string, code: string, storedHash: string): boolean {
+  const candidate = Buffer.from(hashResetCode(userId, code), 'hex');
+  const expected = Buffer.from(storedHash, 'hex');
+  if (candidate.length === 0 || candidate.length !== expected.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(candidate, expected);
+}
+
 export function signAuthToken(user: AuthenticatedUser): string {
   const payload: JwtPayloadShape = {
     sub: user.id,
@@ -115,6 +132,7 @@ interface PopulatedAssignedVehicle {
 export function formatAuthenticatedUser(user: {
   _id: { toString(): string };
   username: string;
+  email?: string;
   fullName: string;
   photo?: string;
   role: string;
@@ -131,6 +149,7 @@ export function formatAuthenticatedUser(user: {
   return {
     id: user._id.toString(),
     username: user.username,
+    email: user.email || '',
     fullName: user.fullName,
     photo: user.photo || '',
     role: user.role === 'driver' ? 'driver' : 'admin',
@@ -151,7 +170,7 @@ export async function verifyTokenAndLoadUser(token: string): Promise<Authenticat
     if (!decoded?.sub) return null;
 
     const user = await UserModel.findById(decoded.sub)
-      .select('username fullName photo role assignedVehicleId isActive tokenVersion')
+      .select('username email fullName photo role assignedVehicleId isActive tokenVersion')
       .populate('assignedVehicleId', 'name plateNumber')
       .lean();
 

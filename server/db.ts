@@ -16,6 +16,8 @@ const userSchema = new Schema(
   {
     username: { type: String, required: true, trim: true },
     usernameLower: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    email: { type: String, default: '', trim: true },
+    emailLower: { type: String, default: '', lowercase: true, trim: true, index: true },
     fullName: { type: String, required: true, default: 'Administrator', trim: true },
     phone: { type: String, default: '', trim: true },
     passwordHash: { type: String, required: true },
@@ -39,6 +41,22 @@ const loginAttemptSchema = new Schema(
     expiresAt: {
       type: Date,
       default: () => new Date(Date.now() + 24 * 60 * 60 * 1000),
+      index: { expires: 0 },
+    },
+  },
+  { timestamps: true }
+);
+
+const passwordResetCodeSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    emailLower: { type: String, required: true, lowercase: true, trim: true, index: true },
+    codeHash: { type: String, required: true },
+    attempts: { type: Number, required: true, default: 0 },
+    usedAt: { type: Date, default: null },
+    expiresAt: {
+      type: Date,
+      required: true,
       index: { expires: 0 },
     },
   },
@@ -150,6 +168,9 @@ export type NotificationDoc = InferSchemaType<typeof notificationSchema> & { _id
 export const UserModel = mongoose.models.User || mongoose.model('User', userSchema);
 export const LoginAttemptModel =
   mongoose.models.LoginAttempt || mongoose.model('LoginAttempt', loginAttemptSchema);
+export const PasswordResetCodeModel =
+  mongoose.models.PasswordResetCode ||
+  mongoose.model('PasswordResetCode', passwordResetCodeSchema);
 export const VehicleModel = mongoose.models.Vehicle || mongoose.model('Vehicle', vehicleSchema);
 export const DailyWorkModel =
   mongoose.models.DailyWork || mongoose.model('DailyWork', dailyWorkSchema);
@@ -217,8 +238,11 @@ export async function connectToDatabase(overrideUri?: string): Promise<boolean> 
   connectPromise = (async () => {
     try {
       await mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 10000,
+        serverSelectionTimeoutMS: 15000,
+        connectTimeoutMS: 15000,
+        socketTimeoutMS: 30000,
         maxPoolSize: 10,
+        family: 4,
       });
       lastDbError = null;
       console.log(`Connected to MongoDB (${mongoose.connection.name || 'default'})`);

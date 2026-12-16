@@ -39,6 +39,7 @@ export type UserRole = 'admin' | 'driver';
 export interface AuthUser {
   id: string;
   username: string;
+  email?: string;
   fullName: string;
   photo?: string;
   role: UserRole;
@@ -50,6 +51,7 @@ export interface AuthUser {
 export interface DriverUser {
   id: string;
   username: string;
+  email?: string;
   full_name: string;
   phone: string;
   driver_id_number?: string;

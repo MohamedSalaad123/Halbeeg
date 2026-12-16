@@ -69,13 +69,20 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
       }
     });
 
+    const pollInterval = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        void fetchNotifications();
+      }
+    }, 30000);
+
     return () => {
       es.close();
+      window.clearInterval(pollInterval);
       if (alertTimerRef.current !== null) {
         window.clearTimeout(alertTimerRef.current);
       }
     };
-  }, []);
+  }, [fetchNotifications]);
 
   // Close popover when clicking outside
   useEffect(() => {

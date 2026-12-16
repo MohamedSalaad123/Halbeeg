@@ -13,6 +13,7 @@ import type { DriverUser, Vehicle } from '../types';
 interface DriverFormState {
   full_name: string;
   username: string;
+  email: string;
   phone: string;
   driver_id_number: string;
   driver_id_photo: string;
@@ -25,6 +26,7 @@ interface DriverFormState {
 const EMPTY_FORM: DriverFormState = {
   full_name: '',
   username: '',
+  email: '',
   phone: '',
   driver_id_number: '',
   driver_id_photo: '',
@@ -87,6 +89,7 @@ export function DriverUsersPage() {
       return (
         d.full_name.toLowerCase().includes(q) ||
         d.username.toLowerCase().includes(q) ||
+        (d.email?.toLowerCase().includes(q) ?? false) ||
         d.phone.toLowerCase().includes(q) ||
         (d.driver_id_number?.toLowerCase().includes(q) ?? false) ||
         (d.assigned_vehicle_name?.toLowerCase().includes(q) ?? false) ||
@@ -108,6 +111,7 @@ export function DriverUsersPage() {
     setForm({
       full_name: driver.full_name,
       username: driver.username,
+      email: driver.email || '',
       phone: driver.phone || '',
       driver_id_number: driver.driver_id_number || '',
       driver_id_photo: driver.driver_id_photo || '',
@@ -130,21 +134,34 @@ export function DriverUsersPage() {
       return;
     }
 
+    const trimmedEmail = form.email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
     if (!editingDriver) {
       if (form.username.trim().length < 3) {
         setFormError(t('errUsernameMin3'));
         return;
       }
+      if (!emailRegex.test(trimmedEmail)) {
+        setFormError(t('errInvalidGmail'));
+        return;
+      }
       const rules = checkPasswordRules(form.password);
       if (!rules.minLength || !rules.hasLettersOrNumbers) {
         setFormError(t('errPasswordMin8'));
         return;
       }
-    } else if (form.password.length > 0) {
-      const rules = checkPasswordRules(form.password);
-      if (!rules.minLength || !rules.hasLettersOrNumbers) {
-        setFormError(t('errPasswordMin8'));
+    } else {
+      if (trimmedEmail && !emailRegex.test(trimmedEmail)) {
+        setFormError(t('errInvalidGmail'));
         return;
+      }
+      if (form.password.length > 0) {
+        const rules = checkPasswordRules(form.password);
+        if (!rules.minLength || !rules.hasLettersOrNumbers) {
+          setFormError(t('errPasswordMin8'));
+          return;
+        }
       }
     }
 
@@ -155,6 +172,7 @@ export function DriverUsersPage() {
           method: 'PUT',
           body: JSON.stringify({
             full_name: form.full_name.trim(),
+            email: trimmedEmail,
             phone: form.phone.trim(),
             driver_id_number: form.driver_id_number.trim(),
             driver_id_photo: form.driver_id_photo,
@@ -170,6 +188,7 @@ export function DriverUsersPage() {
           method: 'POST',
           body: JSON.stringify({
             username: form.username.trim(),
+            email: trimmedEmail,
             full_name: form.full_name.trim(),
             phone: form.phone.trim(),
             driver_id_number: form.driver_id_number.trim(),
@@ -305,6 +324,9 @@ export function DriverUsersPage() {
                           @{d.username}
                           {d.phone ? ` · ${d.phone}` : ''}
                         </div>
+                        {d.email && (
+                          <div className="truncate text-[11px] text-slate-500">{d.email}</div>
+                        )}
                         {d.driver_id_number && (
                           <div className="truncate font-mono text-[11px] text-slate-500">
                             ID: {d.driver_id_number}
@@ -404,7 +426,10 @@ export function DriverUsersPage() {
                           <span className="font-medium text-slate-900">{d.full_name}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-slate-700">@{d.username}</td>
+                      <td className="px-4 py-3.5 text-xs text-slate-700">
+                        <div className="font-mono">@{d.username}</div>
+                        {d.email && <div className="mt-0.5 text-[11px] text-slate-500">{d.email}</div>}
+                      </td>
                       <td className="px-4 py-3.5 font-mono text-xs text-slate-700">
                         {d.driver_id_number || '—'}
                       </td>
@@ -582,6 +607,22 @@ export function DriverUsersPage() {
 
               <div>
                 <label className="block text-xs font-medium text-slate-700">
+                  {editingDriver ? t('emailLabel') : `${t('emailLabel')} *`}
+                </label>
+                <input
+                  type="email"
+                  required={!editingDriver}
+                  value={form.email}
+                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  placeholder={t('emailPlaceholder')}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700">
                   {t('assignedVehicleLabel')}
                 </label>
                 <select
@@ -735,6 +776,7 @@ export function DriverUsersPage() {
 
             <dl className="mt-4 divide-y divide-slate-100 text-sm">
               {[
+                [t('emailLabel'), viewingDriver.email || '—'],
                 [t('driverIdCol'), viewingDriver.driver_id_number || '—'],
                 [t('driverPhoneInputLabel'), viewingDriver.phone || '—'],
                 [

@@ -23,6 +23,29 @@ export function optionalString(value: unknown, maxLen = 500): string {
   return value.trim().slice(0, maxLen);
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function optionalValidEmail(value: unknown, fieldLabel = 'Email'): string {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string') {
+    throw new AppError(`${fieldLabel} must be a valid email address.`, 400, 'VALIDATION_ERROR');
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (trimmed.length > 160 || !EMAIL_PATTERN.test(trimmed)) {
+    throw new AppError(`Please enter a valid ${fieldLabel.toLowerCase()} address.`, 400, 'VALIDATION_ERROR');
+  }
+  return trimmed;
+}
+
+export function requireValidEmail(value: unknown, fieldLabel = 'Email'): string {
+  const email = optionalValidEmail(value, fieldLabel);
+  if (!email) {
+    throw new AppError(`${fieldLabel} is required.`, 400, 'VALIDATION_ERROR');
+  }
+  return email;
+}
+
 export function requireDateString(value: unknown, fieldLabel = 'Date'): string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
     throw new AppError(`${fieldLabel} must be a valid YYYY-MM-DD date.`, 400, 'VALIDATION_ERROR');

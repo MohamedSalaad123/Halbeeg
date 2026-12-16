@@ -50,45 +50,125 @@ export class ApiError extends Error {
   }
 }
 
+const DEFAULT_FETCH_TIMEOUT_MS = 18000;
+const DOWNLOAD_TIMEOUT_MS = 30000;
+
+function isTransientNetworkError(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    return err.status === 0 || err.status === 408 || err.status === 502 || err.status === 503 || err.status === 504;
+  }
+  return err instanceof TypeError || (err instanceof DOMException && err.name === 'AbortError');
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const externalSignal = options.signal;
+  let timedOut = false;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  const timer = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new ApiError('Connection timed out. Please check your internet connection.', 408, 'REQUEST_TIMEOUT');
+    }
+    throw new ApiError(
+      err instanceof Error ? err.message : 'Network connection failed.',
+      0,
+      'NETWORK_ERROR'
+    );
+  } finally {
+    window.clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+}
+
 export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const headers = new Headers(options.headers);
-  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
-  }
+  const method = (options.method || 'GET').toUpperCase();
+  const canRetry = method === 'GET' || method === 'HEAD';
+  const maxAttempts = canRetry ? 2 : 1;
 
-  const token = getAuthToken();
-  if (token && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-
-  const response = await fetch(resolveApiUrl(url), {
-    ...options,
-    headers,
-    credentials: 'include',
-  });
-
-  const isJson = response.headers.get('content-type')?.includes('application/json');
-  const payload = isJson ? await response.json() : null;
-
-  if (!response.ok) {
-    const code = typeof payload?.code === 'string' ? payload.code : undefined;
-    if (
-      response.status === 401 &&
-      code !== 'INVALID_CREDENTIALS' &&
-      !url.includes('/api/auth/login') &&
-      !url.includes('/api/auth/change-password')
-    ) {
-      clearAuthToken();
-      unauthorizedListener?.();
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const headers = new Headers(options.headers);
+    if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
     }
 
-    const message =
-      (payload && typeof payload.error === 'string' && payload.error) ||
-      `Request failed (${response.status})`;
-    throw new ApiError(message, response.status, code);
+    const token = getAuthToken();
+    if (token && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    try {
+      const response = await fetchWithTimeout(
+        resolveApiUrl(url),
+        {
+          ...options,
+          headers,
+          credentials: 'include',
+        },
+        DEFAULT_FETCH_TIMEOUT_MS
+      );
+
+      const isJson = response.headers.get('content-type')?.includes('application/json');
+      const payload = isJson ? await response.json() : null;
+
+      if (!response.ok) {
+        const code = typeof payload?.code === 'string' ? payload.code : undefined;
+        if (
+          response.status === 401 &&
+          code !== 'INVALID_CREDENTIALS' &&
+          !url.includes('/api/auth/login') &&
+          !url.includes('/api/auth/change-password')
+        ) {
+          clearAuthToken();
+          unauthorizedListener?.();
+        }
+
+        const message =
+          (payload && typeof payload.error === 'string' && payload.error) ||
+          `Request failed (${response.status})`;
+        const apiErr = new ApiError(message, response.status, code);
+        if (attempt < maxAttempts && isTransientNetworkError(apiErr)) {
+          await new Promise((r) => window.setTimeout(r, 700));
+          continue;
+        }
+        throw apiErr;
+      }
+
+      return payload as T;
+    } catch (err) {
+      if (attempt < maxAttempts && isTransientNetworkError(err)) {
+        await new Promise((r) => window.setTimeout(r, 700));
+        continue;
+      }
+      throw err;
+    }
   }
 
-  return payload as T;
+  throw new ApiError('Request failed after retry.', 0, 'NETWORK_ERROR');
 }
 
 export async function apiDownload(
@@ -102,11 +182,15 @@ export async function apiDownload(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(resolveApiUrl(url), {
-    method: options.method ?? 'GET',
-    headers,
-    credentials: 'include',
-  });
+  const response = await fetchWithTimeout(
+    resolveApiUrl(url),
+    {
+      method: options.method ?? 'GET',
+      headers,
+      credentials: 'include',
+    },
+    DOWNLOAD_TIMEOUT_MS
+  );
 
   if (!response.ok) {
     const isJson = response.headers.get('content-type')?.includes('application/json');

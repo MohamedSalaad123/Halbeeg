@@ -26,6 +26,7 @@ function AppShell() {
   const [dbConfigured, setDbConfigured] = useState(true);
   const [dbConnected, setDbConnected] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
+  const [networkError, setNetworkError] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [vehiclesResetKey, setVehiclesResetKey] = useState(0);
@@ -39,6 +40,7 @@ function AppShell() {
 
   const checkAuth = useCallback(async () => {
     setAuthLoading(true);
+    setNetworkError(null);
     try {
       const status = await apiFetch<AuthStatus>('/api/auth/status');
       setNeedsSetup(status.needsSetup);
@@ -58,8 +60,9 @@ function AppShell() {
         clearAuthToken();
         setUser(null);
       }
-    } catch {
+    } catch (err) {
       setUser(null);
+      setNetworkError(err instanceof Error ? err.message : 'Network connection failed.');
     } finally {
       setAuthLoading(false);
     }
@@ -76,6 +79,15 @@ function AppShell() {
   useEffect(() => {
     void checkAuth();
   }, [checkAuth]);
+
+  useEffect(() => {
+    if (!networkError) return;
+    const handleOnline = () => {
+      void checkAuth();
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [networkError, checkAuth]);
 
   const handleSetupCompleted = () => {
     setNeedsSetup(false);
@@ -107,13 +119,14 @@ function AppShell() {
     );
   }
 
-  if (!dbConnected || needsSetup || !user) {
+  if (networkError || !dbConnected || needsSetup || !user) {
     return (
       <AuthPage
         needsSetup={needsSetup}
         dbConfigured={dbConfigured}
         dbConnected={dbConnected}
         dbError={dbError}
+        networkError={networkError}
         onRetryConnection={() => void checkAuth()}
         onSetupCompleted={handleSetupCompleted}
         onAuthenticated={handleAuthenticated}
@@ -150,7 +163,7 @@ function AppShell() {
       {activeSection === 'rental-payments' && user.role === 'admin' && <RentalPaymentsPage />}
       {activeSection === 'reports' && <ReportsPage user={user} />}
       {activeSection === 'users' && user.role === 'admin' && <DriverUsersPage />}
-      {activeSection === 'settings' && <SettingsPage user={user} />}
+      {activeSection === 'settings' && <SettingsPage user={user} onUserUpdated={setUser} />}
     </SidebarLayout>
   );
 }

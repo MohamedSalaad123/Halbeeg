@@ -1,4 +1,4 @@
-import { Check, Database, Download, Eye, EyeOff, KeyRound, ShieldCheck, Smartphone, Upload } from 'lucide-react';
+import { Check, Database, Download, Eye, EyeOff, KeyRound, Mail, ShieldCheck, Smartphone, Upload } from 'lucide-react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -9,10 +9,20 @@ import { useLanguage } from '../i18n';
 import { apiDownload, apiFetch, checkPasswordRules, setAuthToken } from '../lib/api';
 import type { AuthUser, BackupInfo } from '../types';
 
-export function SettingsPage({ user }: { user: AuthUser }) {
+export function SettingsPage({
+  user,
+  onUserUpdated,
+}: {
+  user: AuthUser;
+  onUserUpdated?: (user: AuthUser) => void;
+}) {
   const { t, lang } = useLanguage();
   const isDriver = user.role === 'driver';
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
+
+  // Account Gmail State
+  const [accountEmail, setAccountEmail] = useState(user.email || '');
+  const [savingEmail, setSavingEmail] = useState(false);
 
   // Change Password State
   const [currentPassword, setCurrentPassword] = useState('');
@@ -50,12 +60,45 @@ export function SettingsPage({ user }: { user: AuthUser }) {
   }, [t]);
 
   useEffect(() => {
+    setAccountEmail(user.email || '');
+  }, [user.email]);
+
+  useEffect(() => {
     if (!isDriver) {
       void loadBackupInfo();
     } else {
       setLoadingInfo(false);
     }
   }, [isDriver, loadBackupInfo]);
+
+  const handleEmailSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+    const trimmed = accountEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
+      setFeedback({ type: 'error', text: t('errInvalidGmail') });
+      return;
+    }
+
+    setSavingEmail(true);
+    try {
+      const res = await apiFetch<{ success: boolean; user: AuthUser }>('/api/auth/update-email', {
+        method: 'POST',
+        body: JSON.stringify({ email: trimmed }),
+      });
+      if (res.user) {
+        onUserUpdated?.(res.user);
+      }
+      setFeedback({ type: 'success', text: t('emailUpdatedMsg') });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : t('errAuthFailed'),
+      });
+    } finally {
+      setSavingEmail(false);
+    }
+  };
 
   const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -193,8 +236,46 @@ export function SettingsPage({ user }: { user: AuthUser }) {
       </section>
 
       <div className={`grid grid-cols-1 gap-6 ${isDriver ? 'max-w-xl' : 'lg:grid-cols-2'}`}>
-        {/* Password Security */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="space-y-6">
+          {/* Account Gmail for Password Recovery */}
+          <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+              <Mail className="h-5 w-5 shrink-0 text-[#059669]" />
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">{t('accountEmailTitle')}</h2>
+                <p className="text-xs text-slate-500">{t('accountEmailSub')}</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleEmailSubmit} className="mt-5 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-700">
+                  {t('emailLabel')} *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={accountEmail}
+                  onChange={(e) => setAccountEmail(e.target.value)}
+                  placeholder={t('emailPlaceholder')}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 py-2 text-base focus:border-[#059669] focus:outline-none sm:text-sm"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingEmail}
+                className="min-h-[44px] w-full rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#047857] disabled:opacity-60 sm:w-auto"
+              >
+                {savingEmail ? t('savingEmailBtn') : t('saveEmailBtn')}
+              </button>
+            </form>
+          </section>
+
+          {/* Password Security */}
+          <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
             <KeyRound className="h-5 w-5 shrink-0 text-[#059669]" />
             <div>
@@ -298,7 +379,8 @@ export function SettingsPage({ user }: { user: AuthUser }) {
               {changingPw ? t('updatingPassword') : t('updatePasswordBtn')}
             </button>
           </form>
-        </section>
+          </section>
+        </div>
 
         {/* MongoDB Atlas Backup & Restore (Admin Only) */}
         {!isDriver && (
