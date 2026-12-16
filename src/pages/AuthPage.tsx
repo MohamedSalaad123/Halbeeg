@@ -214,28 +214,28 @@ export function AuthPage({
       </aside>
 
       {/* Mobile Top Emerald Header with Curved Bottom */}
-      <header className="relative overflow-hidden rounded-b-[28px] bg-[#064E3B] px-5 pb-9 pt-5 text-white lg:hidden">
+      <header className="relative flex min-h-[max(38svh,300px)] flex-col justify-between overflow-hidden rounded-b-[32px] bg-[#064E3B] px-6 pb-10 pt-6 text-white lg:hidden">
         <svg
           aria-hidden="true"
-          viewBox="0 0 390 210"
+          viewBox="0 0 390 320"
           fill="none"
           preserveAspectRatio="none"
           className="pointer-events-none absolute inset-0 h-full w-full"
         >
           <path
-            d="M 165 186 C 215 155, 290 140, 240 96 C 195 56, 295 45, 366 28"
+            d="M 142 284 C 198 258, 274 246, 256 196 C 240 152, 206 134, 242 106 C 272 82, 314 90, 352 78"
             stroke="rgba(255,255,255,0.34)"
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeDasharray="5 7"
             strokeLinecap="round"
           />
-          <circle cx="366" cy="28" r="6" stroke="#FBBF24" strokeWidth="2" fill="none" />
-          <circle cx="238" cy="95" r="3.5" fill="#FFFFFF" />
-          <circle cx="256" cy="144" r="3.5" fill="#FFFFFF" />
-          <circle cx="165" cy="186" r="4.5" fill="#FBBF24" />
+          <circle cx="352" cy="78" r="6.5" stroke="#FBBF24" strokeWidth="2.2" fill="none" />
+          <circle cx="240" cy="108" r="4" fill="#FFFFFF" />
+          <circle cx="256" cy="198" r="4" fill="#FFFFFF" />
+          <circle cx="142" cy="284" r="5" fill="#FBBF24" />
         </svg>
 
-        <div className="relative z-10 mx-auto flex max-w-md items-center justify-between gap-3">
+        <div className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <BrandLogo size={36} variant="dark" />
             <div>
@@ -248,8 +248,8 @@ export function AuthPage({
           <LanguageSwitcher variant="dark" />
         </div>
 
-        <div className="relative z-10 mx-auto mt-7 max-w-md">
-          <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight text-white">
+        <div className="relative z-10 mx-auto my-auto w-full max-w-md pt-6 pb-4">
+          <h1 className="text-[30px] font-bold leading-[1.12] tracking-tight text-white">
             {t('loginRouteLine1')}
             <br />
             <span className="text-[#FBBF24]">{t('loginRouteLine2')}</span>
@@ -264,7 +264,7 @@ export function AuthPage({
           <LanguageSwitcher variant="light" />
         </div>
 
-        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center">
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-start pt-1 lg:justify-center lg:pt-0">
           {!dbConnected ? (
             <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-start gap-3">
